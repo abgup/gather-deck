@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gather US Setup Agent · Interactive prototype</title>
+<meta name="description" content="The Gather US Setup Agent, page by page: diagnose your blockers, get a setup number, build a no-credit approval packet, rent without a US credit score, then build your US credit path.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#F4EEDF; --cream-2:#EFE8D6; --panel:#FBF8F0;
+  --ink:#16140E; --muted:#6f6a5e; --faint:#9a9485;
+  --line:rgba(0,0,0,.12); --line-soft:rgba(0,0,0,.07);
+  --orange:#E8543A; --orange-deep:#d6452d;
+  --sans:"Hanken Grotesk",-apple-system,BlinkMacSystemFont,sans-serif;
+  --maxw:1180px;
+  --d-bg:#0d0f13; --d-card:#181b22; --d-line:rgba(255,255,255,.08);
+  --d-ink:#f3f4f6; --d-mut:#9aa1ac; --green:#7fe6a8; --amber:#f0b46e; --red:#ff7a6b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans); background:var(--cream); color:var(--ink); -webkit-font-smoothing:antialiased; line-height:1.55; overflow-x:hidden}
+body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none; background:radial-gradient(700px 520px at 86% -10%, rgba(232,84,58,.06), transparent 60%)}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:var(--maxw); margin:0 auto; padding:0 28px; position:relative; z-index:1}
+em{font-style:normal; color:var(--orange)}
+
+header.nav{position:sticky; top:0; z-index:50; backdrop-filter:blur(14px); background:rgba(244,238,223,.72); border-bottom:1px solid var(--line-soft)}
+.nav-in{max-width:var(--maxw); margin:0 auto; padding:15px 28px; display:flex; align-items:center; justify-content:space-between; gap:24px}
+.brand img{height:22px; filter:brightness(0); display:block}
+.nav-links{display:flex; gap:24px; align-items:center; font-size:14px; color:var(--muted)}
+.nav-links a{transition:color .2s} .nav-links a:hover{color:var(--ink)}
+.nav-links .pill{border:1px solid var(--line); padding:7px 14px; border-radius:999px; color:var(--ink)}
+.nav-links .pill:hover{border-color:var(--orange); color:var(--orange)}
+@media(max-width:760px){ .nav-links a:not(.pill){display:none} }
+
+.intro{padding:62px 0 26px; text-align:center}
+.eyebrow{display:inline-flex; align-items:center; gap:9px; font-size:12.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); border:1px solid var(--line); padding:7px 15px; border-radius:999px; margin-bottom:24px; font-weight:600}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--orange);box-shadow:0 0 10px var(--orange)}
+.intro h1{font-weight:300; letter-spacing:-.02em; font-size:clamp(34px,5.2vw,60px); line-height:1.04; margin-bottom:18px}
+.intro p{font-size:clamp(16px,2vw,19px); color:var(--muted); max-width:680px; margin:0 auto}
+
+.stage{display:grid; grid-template-columns:1fr 420px; gap:48px; align-items:start; padding:30px 0 80px}
+@media(max-width:980px){ .stage{grid-template-columns:1fr; gap:32px} }
+.phone-col{display:flex; flex-direction:column; align-items:center; gap:22px; position:sticky; top:92px}
+@media(max-width:980px){ .phone-col{position:static} }
+
+.phase{display:flex; gap:7px; flex-wrap:wrap; justify-content:center; max-width:400px}
+.phase .ph{font-size:11px; letter-spacing:.04em; color:var(--faint); border:1px solid var(--line); padding:5px 11px; border-radius:999px; transition:.3s; font-weight:600}
+.phase .ph.on{color:#fff; background:var(--orange); border-color:var(--orange)}
+
+.device{width:380px; max-width:92vw; aspect-ratio:380/800; background:#0c0c0d; border-radius:54px; padding:13px; box-shadow:0 44px 90px -30px rgba(40,30,10,.5), 0 14px 34px -14px rgba(40,30,10,.35); position:relative}
+.device::after{content:""; position:absolute; top:14px; left:50%; transform:translateX(-50%); width:120px; height:30px; background:#000; border-radius:0 0 20px 20px; z-index:6}
+.screenwrap{position:relative; width:100%; height:100%; background:var(--d-bg); border-radius:42px; overflow:hidden}
+.statusbar{position:absolute; top:0; left:0; right:0; height:50px; display:flex; align-items:center; justify-content:space-between; padding:15px 30px 0; font-size:13px; font-weight:600; color:var(--d-ink); z-index:5; pointer-events:none}
+.viewport{position:absolute; inset:0; padding-top:50px}
+.home-ind{position:absolute; bottom:9px; left:50%; transform:translateX(-50%); width:128px; height:5px; border-radius:3px; background:rgba(255,255,255,.34); z-index:6}
+
+.screen{position:absolute; inset:0; padding:6px 22px 26px; overflow-y:auto; display:none; flex-direction:column; color:var(--d-ink); animation:fade .4s ease}
+.screen.active{display:flex}
+.screen::-webkit-scrollbar{width:0}
+@keyframes fade{from{opacity:0; transform:translateX(10px)} to{opacity:1; transform:none}}
+
+.k-app{font-size:11.5px; letter-spacing:.13em; text-transform:uppercase; color:var(--orange); margin:6px 0 12px; font-weight:700}
+.h-app{font-weight:600; font-size:23px; line-height:1.16; margin-bottom:9px; letter-spacing:-.01em}
+.sub-app{color:var(--d-mut); font-size:13.5px; margin-bottom:16px; line-height:1.5}
+.spacer{flex:1; min-height:8px}
+
+.btn-primary{display:flex; align-items:center; justify-content:center; gap:8px; width:100%; padding:15px; border-radius:14px; background:var(--orange); color:#fff; font-weight:700; font-size:15px; border:none; cursor:pointer; font-family:var(--sans); transition:transform .2s, box-shadow .2s}
+.btn-primary:hover{transform:translateY(-2px); box-shadow:0 12px 30px rgba(232,84,58,.32)}
+.btn-ghost{display:block; width:100%; text-align:center; padding:13px; margin-top:10px; border-radius:14px; background:transparent; border:1px solid var(--d-line); color:var(--d-ink); font-weight:500; font-size:14px; cursor:pointer; font-family:var(--sans); transition:.2s}
+.btn-ghost:hover{border-color:var(--orange); color:#ffb3a3}
+.trust{display:flex; gap:8px; align-items:flex-start; margin-top:15px; font-size:12px; color:var(--d-mut); line-height:1.5}
+.trust svg{flex:none; margin-top:1px}
+
+.opt{display:flex; align-items:center; gap:12px; padding:13px 15px; border:1px solid var(--d-line); border-radius:14px; background:var(--d-card); margin-bottom:9px; cursor:pointer; transition:.2s; font-size:14px; font-weight:500}
+.opt:hover{border-color:rgba(232,84,58,.5)}
+.opt.sel{border-color:var(--orange); background:rgba(232,84,58,.1)}
+.opt .emo{font-size:19px; width:24px; text-align:center}
+.opt .chk{margin-left:auto; width:20px; height:20px; border-radius:50%; border:1.5px solid var(--d-line); display:flex; align-items:center; justify-content:center; flex:none}
+.opt.sel .chk{background:var(--orange); border-color:var(--orange)}
+.opt.sel .chk svg{display:block} .opt .chk svg{display:none}
+.opt small{display:block; font-weight:400; color:var(--d-mut); font-size:11.5px; margin-top:2px}
+
+.field{margin-bottom:11px}
+.field label{display:block; font-size:11.5px; color:var(--d-mut); margin-bottom:5px; letter-spacing:.02em}
+.field .inp{padding:12px 13px; border:1px solid var(--d-line); border-radius:12px; background:var(--d-card); font-size:13.5px; color:var(--d-ink); display:flex; align-items:center; justify-content:space-between}
+.field .inp.filled{border-color:rgba(232,84,58,.4)}
+.chiprow{display:flex; gap:7px; flex-wrap:wrap}
+.chip{padding:8px 12px; border:1px solid var(--d-line); border-radius:999px; font-size:12.5px; cursor:pointer; transition:.2s; background:var(--d-card); user-select:none}
+.chip.sel{background:var(--orange); color:#fff; border-color:var(--orange); font-weight:600}
+.qa{display:flex; align-items:center; gap:10px; padding:11px 0; border-bottom:1px solid var(--d-line); font-size:13.5px}
+.qa span.q{flex:1} .qa .yn{display:flex; gap:6px}
+.qa .yn .chip{padding:5px 11px; font-size:11.5px}
+
+/* credit scan rows */
+.scanq{padding:12px 0; border-bottom:1px solid var(--d-line)}
+.scanq .ql{font-size:13px; margin-bottom:8px; font-weight:500}
+.scanq .chip{padding:6px 11px; font-size:11.5px}
+
+/* blockers / diagnosis */
+.blklist{margin:2px 0}
+.blockrow{display:flex; gap:11px; align-items:center; padding:12px 0; border-bottom:1px solid var(--d-line); font-size:13.5px}
+.blockrow .bi{width:24px;height:24px;border-radius:7px;background:rgba(255,122,107,.16); color:var(--red); display:flex; align-items:center; justify-content:center; flex:none; font-size:12px}
+.blockrow b{font-weight:600} .blockrow .imp{margin-left:auto; font-size:10.5px; color:var(--d-mut)}
+
+.tl{margin:4px 0}
+.tl .node{display:flex; gap:13px; padding:0 0 16px; position:relative}
+.tl .node:not(:last-child)::before{content:""; position:absolute; left:13px; top:28px; bottom:0; width:2px; background:var(--d-line)}
+.tl .dot{width:28px;height:28px;border-radius:50%;flex:none; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; background:var(--d-card); border:1px solid var(--d-line); z-index:1}
+.tl .dot.ok{background:rgba(127,230,168,.16); border-color:var(--green); color:var(--green)}
+.tl .dot.help{background:rgba(232,84,58,.18); border-color:var(--orange); color:#ff9b85}
+.tl .dot.miss{background:rgba(240,180,110,.16); border-color:var(--amber); color:var(--amber)}
+.tl .dot.you{background:rgba(255,255,255,.06); border-color:var(--d-line); color:var(--d-mut)}
+.tl .nbody b{font-size:13.5px; font-weight:600; display:block} .tl .nbody span{font-size:11px; color:var(--d-mut)}
+.pill-s{font-size:10px; padding:2px 8px; border-radius:999px; margin-left:6px; vertical-align:middle; font-weight:700}
+.pill-s.ok{background:rgba(127,230,168,.16); color:var(--green)}
+.pill-s.help{background:rgba(232,84,58,.18); color:#ff9b85}
+.pill-s.miss{background:rgba(240,180,110,.16); color:var(--amber)}
+.pill-s.you{background:rgba(255,255,255,.07); color:var(--d-mut)}
+
+.blocker{border:1px solid rgba(232,84,58,.35); background:linear-gradient(180deg,rgba(232,84,58,.1),transparent); border-radius:16px; padding:18px; margin:6px 0}
+.blocker .ic{font-size:24px} .blocker h3{font-weight:600; font-size:18px; margin:8px 0 5px} .blocker p{font-size:12.5px; color:var(--d-mut)}
+
+.tiles{display:grid; grid-template-columns:1fr 1fr; gap:9px}
+.tile{border:1px dashed var(--d-line); border-radius:13px; padding:14px 11px; text-align:center; cursor:pointer; transition:.2s; background:var(--d-card)}
+.tile:hover{border-color:rgba(232,84,58,.5)}
+.tile.done{border-style:solid; border-color:var(--green); background:rgba(127,230,168,.07)}
+.tile .ti{font-size:19px} .tile b{display:block; font-size:12px; font-weight:600; margin-top:5px} .tile small{font-size:10px; color:var(--d-mut)}
+.tile.done .ti::after{content:" ✓"; color:var(--green)}
+
+.psec{display:flex; gap:11px; padding:12px 0; border-bottom:1px solid var(--d-line); align-items:center}
+.psec .pic{width:32px;height:32px;border-radius:9px;background:rgba(232,84,58,.13); display:flex;align-items:center;justify-content:center; flex:none}
+.psec b{font-size:13px; display:block} .psec span{font-size:11.5px; color:var(--d-mut)}
+.psec .miss{margin-left:auto; font-size:10.5px; color:var(--amber); flex:none}
+.psec .ok{margin-left:auto; font-size:10.5px; color:var(--green); flex:none}
+.psec .no{margin-left:auto; font-size:10.5px; color:var(--red); flex:none}
+
+.cl{list-style:none; margin:4px 0}
+.cl li{display:flex; gap:10px; padding:9px 0; font-size:13px; border-bottom:1px solid var(--d-line); align-items:flex-start}
+.cl li .ci{width:19px;height:19px;border-radius:6px;background:rgba(232,84,58,.14);color:#ff9b85; display:flex;align-items:center;justify-content:center; flex:none; font-size:11px}
+
+.packet{border:1px solid var(--d-line); border-radius:14px; background:var(--d-card); padding:15px; font-size:12.5px}
+.packet .pt{font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--d-mut); margin:10px 0 4px} .packet .pt:first-child{margin-top:0}
+.packet .pv{color:var(--d-ink); line-height:1.5} .packet .pv.intro{font-style:italic; color:#cfd2d6}
+.packet .alt{margin-top:10px; padding:10px; border-radius:10px; background:rgba(127,230,168,.08); border:1px solid rgba(127,230,168,.2); color:#dff7e8; font-size:11.5px; line-height:1.5}
+
+.consent{border:1px solid var(--d-line); border-radius:13px; background:var(--d-card); padding:13px; font-size:12px; color:var(--d-mut); line-height:1.5; margin-top:6px; display:flex; gap:9px}
+.consent svg{flex:none;margin-top:1px}
+
+/* setup number */
+.numcard{border:1px solid rgba(127,230,168,.25); border-radius:16px; background:linear-gradient(160deg,rgba(127,230,168,.08),transparent); padding:20px; text-align:center; margin:6px 0 14px}
+.numcard .lbl{font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--d-mut)}
+.numcard .big{font-size:24px; font-weight:800; letter-spacing:.01em; margin-top:6px}
+.numcard .rdy{font-size:11.5px; color:var(--green); margin-top:6px; display:inline-flex; align-items:center; gap:6px}
+.numcard .rdy .d{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+
+/* live */
+.live{border:1px solid var(--d-line); border-radius:15px; background:var(--d-card); padding:15px; margin-bottom:12px}
+.live .top{display:flex; align-items:center; gap:11px; margin-bottom:5px}
+.pulse{width:10px;height:10px;border-radius:50%;background:var(--orange); position:relative}
+.pulse::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--orange);animation:rip 1.4s infinite}
+@keyframes rip{0%{transform:scale(.6);opacity:.8}100%{transform:scale(1.6);opacity:0}}
+.live .top b{font-size:13.5px} .live .top span{margin-left:auto; font-size:12px; color:var(--d-mut)}
+.live .num{font-size:11.5px; color:var(--d-mut)}
+.feed{margin-top:4px}
+.feed .row{display:flex; gap:10px; align-items:center; padding:8px 0; border-top:1px solid var(--d-line); font-size:12.5px; opacity:0; transform:translateY(6px); animation:rowin .45s forwards}
+@keyframes rowin{to{opacity:1;transform:none}}
+.feed .row .st{margin-left:auto; font-size:10.5px; padding:3px 8px; border-radius:999px; font-weight:700}
+.st.ok{background:rgba(127,230,168,.16); color:var(--green)}
+.st.warn{background:rgba(240,180,110,.16); color:var(--amber)}
+.st.bad{background:rgba(255,122,107,.14); color:var(--red)}
+.st.mut{background:rgba(255,255,255,.07); color:var(--d-mut)}
+
+.statgrid{display:grid; grid-template-columns:1fr 1fr; gap:9px; margin:4px 0 12px}
+.statbox{border:1px solid var(--d-line); border-radius:13px; padding:13px; background:var(--d-card)}
+.statbox b{font-size:24px; color:var(--orange); font-weight:800; display:block} .statbox.g b{color:var(--green)}
+.statbox span{font-size:11px; color:var(--d-mut)}
+
+.prop{border:1px solid var(--d-line); border-radius:14px; padding:13px; margin-bottom:10px; background:var(--d-card); cursor:pointer; transition:.2s}
+.prop.sel{border-color:var(--orange); background:rgba(232,84,58,.07)}
+.prop .ph{display:flex; justify-content:space-between; align-items:flex-start; gap:10px}
+.prop b{font-size:13.5px} .prop .loc{font-size:11px; color:var(--d-mut)} .prop .rent{font-size:15px; font-weight:700}
+.prop .meta{display:flex; gap:6px; flex-wrap:wrap; margin-top:8px}
+.prop .m{font-size:10px; padding:3px 7px; border-radius:999px; background:rgba(255,255,255,.05); color:var(--d-mut)}
+.prop .m.good{background:rgba(127,230,168,.14); color:var(--green)}
+.prop .conf{display:flex; align-items:center; gap:7px; margin-top:9px; font-size:10.5px; color:var(--d-mut)}
+.prop .bar{flex:1; height:5px; border-radius:3px; background:rgba(255,255,255,.08); overflow:hidden}
+.prop .bar i{display:block; height:100%; background:var(--green)}
+.prop .act{margin-left:auto; font-size:10.5px; color:#ff9b85}
+.prop .pick{margin-top:9px; display:flex; gap:6px}
+
+.trk{display:flex; align-items:center; gap:10px; padding:11px 0; border-bottom:1px solid var(--d-line); font-size:12.5px}
+.trk .tdot{width:8px;height:8px;border-radius:50%;flex:none}
+.trk .tst{margin-left:auto; font-size:10.5px; color:var(--d-mut); text-align:right}
+
+.win{text-align:center; padding:10px 0}
+.win .big{font-size:42px; color:var(--green); font-weight:800; line-height:1}
+.win h3{font-weight:600; font-size:19px; margin:10px 0 4px}
+.optcard{display:flex; gap:11px; align-items:center; padding:12px; border:1px solid var(--d-line); border-radius:13px; background:var(--d-card); margin-bottom:8px}
+.optcard .oi{width:30px;height:30px;border-radius:8px;background:rgba(127,230,168,.13); display:flex;align-items:center;justify-content:center; flex:none; font-size:14px}
+.optcard b{font-size:12.5px; display:block} .optcard span{font-size:10.5px; color:var(--d-mut)} .optcard .pr{margin-left:auto; font-size:13px; font-weight:700}
+
+.handoff{border:1px solid rgba(232,84,58,.3); background:rgba(232,84,58,.06); border-radius:13px; padding:13px; margin-bottom:10px; font-size:12.5px}
+.handoff .hl{font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:#ff9b85; font-weight:700; margin-bottom:5px}
+.next-mission{display:flex; gap:11px; align-items:center; padding:12px; border:1px solid var(--d-line); border-radius:13px; background:var(--d-card); margin-bottom:8px; cursor:pointer; transition:.2s}
+.next-mission:hover{border-color:rgba(232,84,58,.5)}
+.next-mission .nmi{width:34px;height:34px;border-radius:9px;background:rgba(232,84,58,.12); display:flex;align-items:center;justify-content:center; flex:none; font-size:17px}
+.next-mission b{font-size:12.5px; display:block} .next-mission span{font-size:11px; color:var(--d-mut)}
+
+/* ranked credit path */
+.ranked{margin:2px 0}
+.rk{display:flex; gap:12px; align-items:flex-start; padding:11px 0; border-bottom:1px solid var(--d-line); font-size:13px}
+.rk .ri{width:24px;height:24px;border-radius:50%;background:var(--orange);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.rk.done .ri{background:var(--green)}
+.rk b{font-weight:600} .rk span{font-size:11px;color:var(--d-mut);display:block; margin-top:1px}
+.considered{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 0}
+.considered .cc{font-size:10px;padding:4px 9px;border-radius:999px;border:1px solid var(--d-line);color:var(--d-mut)}
+.disc{font-size:10.5px; color:var(--d-mut); margin-top:12px; line-height:1.5; opacity:.85}
+
+/* autopilot toggles */
+.switchrow{display:flex; gap:12px; align-items:center; padding:13px 0; border-bottom:1px solid var(--d-line)}
+.switchrow .tx{flex:1} .switchrow b{font-size:13px;display:block} .switchrow span{font-size:11px;color:var(--d-mut)}
+.sw{width:42px;height:25px;border-radius:999px;background:rgba(255,255,255,.14); position:relative; flex:none; cursor:pointer; transition:.2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:var(--green)} .sw.on::after{transform:translateX(17px)}
+
+.controls{display:flex; align-items:center; gap:16px}
+.nbtn{width:48px;height:48px;border-radius:50%; border:1px solid var(--line); background:var(--panel); color:var(--ink); font-size:18px; cursor:pointer; display:flex;align-items:center;justify-content:center; transition:.2s}
+.nbtn:hover:not(:disabled){border-color:var(--orange); color:var(--orange)}
+.nbtn:disabled{opacity:.3; cursor:not-allowed}
+.counter{font-size:13px; color:var(--muted); min-width:128px; text-align:center}
+.counter b{color:var(--ink); font-size:15px; font-weight:700}
+.dots{display:flex; gap:5px; flex-wrap:wrap; justify-content:center; max-width:340px; margin-top:2px}
+.dots i{width:7px;height:7px;border-radius:50%; background:var(--line); cursor:pointer; transition:.2s}
+.dots i.on{background:var(--orange); transform:scale(1.25)}
+.dots i.seen{background:var(--faint)}
+
+.ctx{position:sticky; top:92px}
+.ctx .ck{font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--orange); font-weight:700; margin-bottom:13px}
+.ctx h2{font-weight:300; font-size:30px; line-height:1.12; letter-spacing:-.01em; margin-bottom:7px}
+.ctx .ph-now{display:inline-block; font-size:12px; color:var(--faint); border:1px solid var(--line); padding:4px 11px; border-radius:999px; margin-bottom:20px}
+.ctx-block{border-top:1px solid var(--line-soft); padding:16px 0}
+.ctx-block .lab{font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--faint); margin-bottom:6px; font-weight:600}
+.ctx-block p{font-size:14.5px; color:var(--muted)} .ctx-block p strong{color:var(--ink); font-weight:600}
+.ctx .moment{margin-top:16px; border:1px solid rgba(232,84,58,.3); background:rgba(232,84,58,.06); border-radius:14px; padding:15px; display:none}
+.ctx .moment.show{display:block}
+.ctx .moment .ml{font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--orange); font-weight:700; margin-bottom:6px}
+.ctx .moment p{font-size:14px; color:var(--ink)}
+@media(max-width:980px){ .ctx{position:static} .ctx h2{font-size:25px} }
+
+.endnote{padding:24px 0 70px; text-align:center}
+.endnote a.btn{display:inline-flex; gap:9px; align-items:center; padding:13px 24px; border-radius:999px; border:1px solid var(--line); color:var(--ink); font-size:14px; transition:.2s; margin:6px}
+.endnote a.btn:hover{border-color:var(--orange); color:var(--orange)}
+.endnote a.btn.fill{background:var(--orange); color:#fff; border-color:var(--orange); font-weight:700}
+footer{border-top:1px solid var(--line-soft); padding:32px 0; color:var(--faint); font-size:13.5px}
+.foot-in{display:flex; justify-content:space-between; align-items:center; gap:18px; flex-wrap:wrap}
+.foot-in a:hover{color:var(--ink)}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="index.html"><img src="https://www.gatherat.ai/assets/gather-logo-light.svg" alt="gather" onerror="this.outerHTML='<span style=&quot;font-weight:800;font-size:22px&quot;>gather</span>'"></a>
+    <nav class="nav-links">
+      <a href="index.html">overview</a>
+      <a href="setup-score.html">setup score</a>
+      <a href="journey-approval.html">journeys</a>
+      <a class="pill" href="mailto:reachout@gatherat.ai">reachout@gatherat.ai</a>
+    </nav>
+  </div>
+</header>
+
+<section class="intro wrap">
+  <div class="eyebrow"><span class="dot"></span> Interactive prototype · US Setup Agent</div>
+  <h1>Get approved before the US system <em>recognizes you.</em></h1>
+  <p>The MVP, page by page — diagnose your blockers, get a setup number, build a no-credit approval packet, rent without a US credit score, then start building your credit the right way. Tap through it.</p>
+</section>
+
+<section class="stage wrap">
+  <div class="phone-col">
+    <div class="phase" id="phaseRibbon">
+      <span class="ph" data-ph="orient">Orient</span>
+      <span class="ph" data-ph="diagnose">Diagnose</span>
+      <span class="ph" data-ph="setup">Set up</span>
+      <span class="ph" data-ph="mission">Mission</span>
+      <span class="ph" data-ph="execute">Execute</span>
+      <span class="ph" data-ph="outcome">Outcome</span>
+      <span class="ph" data-ph="build">Build credit</span>
+    </div>
+
+    <div class="device"><div class="screenwrap">
+      <div class="statusbar"><span>9:41</span><span>gather&nbsp; ▦ &nbsp;100%</span></div>
+      <div class="viewport">
+
+        <!-- 1 WELCOME -->
+        <div class="screen active" data-ph="orient">
+          <div class="k-app">Welcome to Gather</div>
+          <div class="spacer"></div>
+          <div class="h-app" style="font-size:29px">Get set up in the US without doing it all yourself.</div>
+          <div class="sub-app">Gather helps newcomers get housed, banked, insured, licensed and approved — by preparing documents, making calls, and following up for you.</div>
+          <div class="spacer"></div>
+          <button class="btn-primary" onclick="next()">Start my US setup →</button>
+          <button class="btn-ghost" onclick="next()">I need help with one task</button>
+          <div class="trust"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7fe6a8" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6z"/></svg><span>No need to switch your phone line. You approve every action before Gather acts.</span></div>
+        </div>
+
+        <!-- 2 GOALS -->
+        <div class="screen" data-ph="orient">
+          <div class="k-app">Goals</div>
+          <div class="h-app">What do you need help with first?</div>
+          <div class="sub-app">Choose up to three.</div>
+          <div class="opt sel" onclick="tog(this)"><span class="emo">🏠</span> Rent an apartment <span class="chk"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12l5 5 9-11"/></svg></span></div>
+          <div class="opt sel" onclick="tog(this)"><span class="emo">💳</span> Get approved for credit <span class="chk"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12l5 5 9-11"/></svg></span></div>
+          <div class="opt sel" onclick="tog(this)"><span class="emo">🏦</span> Open a bank account <span class="chk"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12l5 5 9-11"/></svg></span></div>
+          <div class="opt" onclick="tog(this)"><span class="emo">🚗</span> Get a driver's license <span class="chk"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12l5 5 9-11"/></svg></span></div>
+          <div class="opt" onclick="tog(this)"><span class="emo">🧾</span> Get a tax ID (SSN / ITIN) <span class="chk"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12l5 5 9-11"/></svg></span></div>
+          <div class="opt" onclick="tog(this)"><span class="emo">🛡️</span> Get insurance <span class="chk"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12l5 5 9-11"/></svg></span></div>
+          <div class="spacer"></div>
+          <button class="btn-primary" onclick="next()">Continue →</button>
+        </div>
+
+        <!-- 3 MOVE STAGE -->
+        <div class="screen" data-ph="orient">
+          <div class="k-app">Timing</div>
+          <div class="h-app">Where are you in your US move?</div>
+          <div class="opt" onclick="solo(this)"><span class="emo">🗓️</span> I'm planning to move</div>
+          <div class="opt" onclick="solo(this)"><span class="emo">✈️</span> I'm arriving soon</div>
+          <div class="opt sel" onclick="solo(this)"><span class="emo">📍</span> I just arrived <span class="chk"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12l5 5 9-11"/></svg></span></div>
+          <div class="opt" onclick="solo(this)"><span class="emo">⏳</span> Here 3+ months but still stuck</div>
+          <div class="field" style="margin-top:14px"><label>Destination city / state</label><div class="inp filled">Palo Alto, CA</div></div>
+          <div class="field"><label>Moving from</label><div class="inp filled">Bangalore, India</div></div>
+          <div class="spacer"></div>
+          <button class="btn-primary" onclick="next()">Continue →</button>
+        </div>
+
+        <!-- 4 SITUATION -->
+        <div class="screen" data-ph="orient">
+          <div class="k-app">Your situation</div>
+          <div class="h-app">Tell us your situation.</div>
+          <div class="chiprow" style="margin-bottom:12px"><span class="chip sel">Worker</span><span class="chip">Student</span><span class="chip">Founder</span><span class="chip">Spouse</span><span class="chip">Family</span></div>
+          <div class="field"><label>Visa / status</label><div class="inp filled">H-1B · approved</div></div>
+          <div class="field"><label>Employer / school</label><div class="inp filled">Series B startup · Software Engineer</div></div>
+          <div class="field"><label>Income / funds range</label><div class="inp filled">$160k–$190k / yr</div></div>
+          <div class="field"><label>Need housing by</label><div class="inp filled">Within 3 weeks</div></div>
+          <div class="spacer"></div>
+          <button class="btn-primary" onclick="next()">Check my credit readiness →</button>
+        </div>
+
+        <!-- 5 CREDIT READINESS SCAN -->
+        <div class="screen" data-ph="diagnose">
+          <div class="k-app">Credit readiness</div>
+          <div class="h-app">Your credit readiness.</div>
+          <div class="sub-app">Many newcomers are qualified but invisible to the US credit system. We'll find your fastest path to approval — and to building credit.</div>
+          <div class="scanq"><div class="ql">Do you have a US SSN?</div><div class="chiprow"><span class="chip" onclick="cs(this)">Yes</span><span class="chip" onclick="cs(this)">No</span><span class="chip sel" onclick="cs(this)">Applied / waiting</span><span class="chip" onclick="cs(this)">Not sure</span></div></div>
+          <div class="scanq"><div class="ql">Any US credit card, loan, or reported account?</div><div class="chiprow"><span class="chip" onclick="cs(this)">Yes</span><span class="chip sel" onclick="cs(this)">No</span><span class="chip" onclick="cs(this)">Not sure</span></div></div>
+          <div class="scanq"><div class="ql">A US bank account?</div><div class="chiprow"><span class="chip" onclick="cs(this)">Yes</span><span class="chip sel" onclick="cs(this)">No</span><span class="chip" onclick="cs(this)">In progress</span></div></div>
+          <div class="scanq"><div class="ql">Foreign credit history?</div><div class="chiprow"><span class="chip sel" onclick="cs(this)">Yes</span><span class="chip" onclick="cs(this)">No</span><span class="chip" onclick="cs(this)">Not sure</span></div></div>
+          <div class="scanq"><div class="ql">Proof of income / funds you can show</div><div class="chiprow"><span class="chip sel" onclick="tog(this)">Employer letter</span><span class="chip sel" onclick="tog(this)">Bank statement</span><span class="chip" onclick="tog(this)">Paystubs</span><span class="chip" onclick="tog(this)">Funding letter</span></div></div>
+          <div class="scanq" style="border:0"><div class="ql">What do you need credit access for first?</div><div class="chiprow"><span class="chip sel" onclick="cs(this)">Apartment</span><span class="chip" onclick="cs(this)">Credit card</span><span class="chip" onclick="cs(this)">Auto</span><span class="chip" onclick="cs(this)">Utilities</span></div></div>
+          <div class="spacer" style="min-height:14px"></div>
+          <button class="btn-primary" onclick="next()">See my credit diagnosis →</button>
+        </div>
+
+        <!-- 6 CREDIT ACCESS DIAGNOSIS -->
+        <div class="screen" data-ph="diagnose">
+          <div class="k-app">Diagnosis</div>
+          <div class="h-app">Your credit access diagnosis.</div>
+          <div class="sub-app">Current status</div>
+          <div class="psec"><div class="pic">📊</div><div><b>US credit file</b><span>Likely none yet</span></div><span class="no">None</span></div>
+          <div class="psec"><div class="pic">🧾</div><div><b>SSN / ITIN</b><span>Applying via employer</span></div><span class="miss">Pending</span></div>
+          <div class="psec"><div class="pic">🏦</div><div><b>US bank account</b><span>Not opened yet</span></div><span class="no">Missing</span></div>
+          <div class="psec"><div class="pic">💵</div><div><b>Proof of income / funds</b><span>Employer letter + reserves</span></div><span class="ok">Available</span></div>
+          <div class="psec" style="border:0"><div class="pic">🌍</div><div><b>Foreign credit history</b><span>Strong — where accepted</span></div><span class="ok">Available</span></div>
+          <div class="blocker" style="margin-top:14px"><div class="ic">🧱</div><h3>Main blocker — no US credit file yet</h3><p>You're qualified; the US system just can't see you yet.</p></div>
+          <div class="sub-app" style="margin:14px 0 6px">Recommended path</div>
+          <ul class="cl">
+            <li><span class="ci">1</span> Get approved using your documents first</li>
+            <li><span class="ci">2</span> Start credit-building in parallel</li>
+            <li><span class="ci">3</span> Track reporting over 60–90 days</li>
+            <li><span class="ci">4</span> Avoid unnecessary applications & hard pulls</li>
+          </ul>
+          <div class="disc">Gather is not a lender, credit bureau, or financial advisor. We help you organize, apply, and follow up — you approve before we act.</div>
+          <div class="spacer" style="min-height:12px"></div>
+          <button class="btn-primary" onclick="next()">Build my setup plan →</button>
+          <button class="btn-ghost" onclick="goto(19)">Start credit-building plan</button>
+        </div>
+
+        <!-- 7 SETUP PLAN -->
+        <div class="screen" data-ph="setup">
+          <div class="k-app">Your plan</div>
+          <div class="h-app">Your US setup plan.</div>
+          <div class="sub-app">Do it in this order. Green is what Gather can start now.</div>
+          <div class="tl">
+            <div class="node"><div class="dot help">1</div><div class="nbody"><b>Housing <span class="pill-s help">Gather can help</span></b><span>Highest urgency — stay ends in 21 days</span></div></div>
+            <div class="node"><div class="dot miss">2</div><div class="nbody"><b>Banking / Credit path <span class="pill-s miss">Missing info</span></b><span>Address + a newcomer card path</span></div></div>
+            <div class="node"><div class="dot ok">3</div><div class="nbody"><b>Tax ID · SSN <span class="pill-s ok">Ready</span></b><span>Eligible via employer</span></div></div>
+            <div class="node"><div class="dot help">4</div><div class="nbody"><b>DMV / license <span class="pill-s help">Gather can help</span></b><span>After a US address</span></div></div>
+            <div class="node" style="padding-bottom:0"><div class="dot you">5</div><div class="nbody"><b>Insurance · utilities · family <span class="pill-s you">Later</span></b><span>Sequenced after housing lands</span></div></div>
+          </div>
+          <div class="spacer"></div>
+          <button class="btn-primary" onclick="next()">Set up my US line →</button>
+        </div>
+
+        <!-- 8 SETUP NUMBER -->
+        <div class="screen" data-ph="setup">
+          <div class="k-app">Your setup number</div>
+          <div class="h-app">Your US setup line.</div>
+          <div class="sub-app">Use this for apartment applications, bank appointments, insurance quotes, utilities and callbacks. Gather tracks who called, what they need, and what happens next.</div>
+          <div class="numcard">
+            <div class="lbl">Gather setup line</div>
+            <div class="big">+1 (650) ••• 4471</div>
+            <div class="rdy"><span class="d"></span> Ready to activate</div>
+          </div>
+          <div class="chiprow"><span class="chip sel">Apartments</span><span class="chip sel">Banks</span><span class="chip sel">Insurance</span><span class="chip sel">DMV</span><span class="chip sel">Utilities</span><span class="chip sel">Employer / HR</span><span class="chip sel">Clinics</span></div>
+          <div class="trust"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7fe6a8" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6z"/></svg><span>A second line, not a SIM switch. Keep your primary number — full transfer is never required.</span></div>
+          <div class="spacer"></div>
+          <button class="btn-primary" onclick="next()">Activate my setup number</button>
+          <button class="btn-ghost" onclick="next()">Skip for now</button>
+        </div>
+
+        <!-- 9 BUILD PROFILE -->
+        <div class="screen" data-ph="setup">
+          <div class="k-app">Profile</div>
+          <div class="h-app">Upload once. Use everywhere.</div>
+          <div class="sub-app">One packet, reused for housing, banking, DMV and insurance.</div>
+          <div class="tiles">
+            <div class="tile done" onclick="this.classList.toggle('done')"><div class="ti">🛂</div><b>Passport</b><small>Identity</small></div>
+            <div class="tile done" onclick="this.classList.toggle('done')"><div class="ti">📄</div><b>Visa / status</b><small>H-1B I-797</small></div>
+            <div class="tile done" onclick="this.classList.toggle('done')"><div class="ti">💼</div><b>Employer letter</b><small>Income proof</small></div>
+            <div class="tile done" onclick="this.classList.toggle('done')"><div class="ti">🏦</div><b>Proof of funds</b><small>Bank statement</small></div>
+            <div class="tile" onclick="this.classList.toggle('done')"><div class="ti">🌍</div><b>Foreign credit</b><small>Where accepted</small></div>
+            <div class="tile" onclick="this.classList.toggle('done')"><div class="ti">➕</div><b>Other</b><small>Tap to add</small></div>
+          </div>
+          <div class="spacer"></div>
+          <button class="btn-primary" onclick="next()">Create my Gather profile →</button>
+        </div>
+
+        <!-- 10 PROFILE REVIEW -->
+        <div class="screen" data-ph="setup">
+          <div class="k-app">Review</div>
+          <div class="h-app">Your Gather profile.</div>
+          <div class="psec"><div class="pic">👤</div><div><b>Identity</b><span>Priya Nair · DOB on file</span></div><span class="ok">Verified</span></div>
+          <div class="psec"><div class="pic">🛂</div><div><b>Status</b><span>H-1B · valid through 2028</span></div><span class="ok">On file</span></div>
+          <div class="psec"><div class="pic">💵</div><div><b>Income / funding</b><span>$175k/yr · 6 mo reserves</span></div><span class="ok">On file</span></div>
+          <div class="psec"><div class="pic">📞</div><div><b>Setup number</b><span>+1 (650) ••• 4471</span></div><span class="ok">Active</span></div>
+          <div class="psec" style="border:0"><div class="pic">📁</div><div><b>Documents</b><span>4 uploaded</span></div><span class="miss">2 optional</span></div>
+          <div class="spacer"></div>
+          <button class="btn-primary" onclick="next()">Approve profile →</button>
+          <button class="btn-ghost" onclick="next()">Edit</button>
+        </div>
+
+        <!-- 11 CHOOSE MISSION -->
+        <div class="screen" data-ph="mission">
+          <div class="h-app" style="margin-top:6px">Where should we start?</div>
+          <div class="sub-app">Recommended from your blockers and your clock.</div>
+          <div class="opt sel" onclick="solo(this)"><span class="emo">🏠</span><div>Rent without a US credit score<small>Get me housed · your biggest blocker</small></div><span class="chk"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12l5 5 9-11"/></svg></span></div>
+          <div class="opt" onclick="solo(this)"><span class="emo">💳</span><div>Build my US credit path<small>Get approved now, build credit over time</small></div></div>
+          <div class="opt" onclick="solo(this)"><span class="emo">🏦</span><div>Get me banked<small>Account + newcomer card path</small></div></div>
+          <div class="opt" onclick="solo(this)"><span class="emo">🧾</span><div>Get me recognized<small>SSN / ITIN · DMV</small></div></div>
+          <div class="opt" onclick="solo(this)"><span class="emo">💬</span><div>Ask Gather to handle something else</div></div>
+          <div class="spacer"></div>
+          <button class="btn-primary" onclick="next()">Start housing mission →</button>
+        </div>
+
+        <!-- 12 HOUSING NEEDS -->
+        <div class="screen" data-ph="mission">
+          <div class="k-app">Mission · Get me housed</div>
+          <div class="h-app">What kind of place?</div>
+          <div class="field"><label>Budget / month</label><div class="inp filled">$2,800 – $3,400</div></div>
+          <div class="field"><label>Move-in by</label><div class="inp filled">Within 3 weeks</div></div>
+          <div class="field" style="margin-bottom:7px"><label>Area & commute</label></div>
+          <div class="chiprow" style="margin-bottom:12px"><span class="chip sel">Palo Alto</span><span class="chip sel">Menlo Park</span><span class="chip">Mountain View</span><span class="chip sel">≤20 min</span></div>
+          <div class="field" style="margin-bottom:7px"><label>Type & must-haves</label></div>
+          <div class="chiprow"><span class="chip sel">1 bed</span><span class="chip sel">Unfurnished</span><span class="chip">Pet-friendly</span><span class="chip sel">Parking</span></div>
+          <div class="spacer"></div>
+          <button class="btn-primary" onclick="next()">Check my readiness →</button>
+        </div>
+
+        <!-- 13 RENTAL READINESS -->
+        <div class="screen" data-ph="mission">
+          <div class="k-app">Rental readiness</div>
+          <div class="h-app">Where you stand with landlords.</div>
+          <div class="psec"><div class="pic" style="background:rgba(255,122,107,.14)">📉</div><div><b>US credit score</b><span>The blocker we'll work around</span></div><span class="no">Not available</span></div>
+          <div class="psec"><div class="pic">💵</div><div><b>Income proof</b><span>Employer letter · 5× rent</span></div><span class="ok">Available</span></div>
+          <div class="psec"><div class="pic">🏦</div><div><b>Proof of funds</b><span>6 months reserves</span></div><span class="ok">Available</span></div>
+          <div class="psec" style="border:0"><div class="pic" style="background:rgba(240,180,110,.14)">👥</div><div><b>US references / guarantor</b><span>None — we'll offer alternatives</span></div><span class="miss">Missing</span></div>
+          <div class="blocker" style="margin-top:12px"><div class="ic">🔑</div><h3>Alternative approval routes</h3><p>Where permitted: higher deposit · proof of funds · employer letter · guarantor · prepaid rent · foreign credit record.</p></div>
+          <div class="spacer"></div>
+          <button class="btn-primary" onclick="next()">Prepare my approval packet →</button>
+        </div>
+
+        <!-- 14 NO-CREDIT APPROVAL PACKET -->
+        <div class="screen" data-ph="mission">
+          <div class="k-app">No-credit approval packet</div>
+          <div class="h-app">Your approval packet.</div>
+          <div class="packet">
+            <div class="pt">Introduction</div>
+            <div class="pv intro">"I recently moved to the US and may not yet have a US credit file. I can provide identity, status, income/funding and bank documentation to support my application."</div>
+            <div class="pt">Identity & status</div><div class="pv">Passport · H-1B I-797 · employer letter</div>
+            <div class="pt">Financial credibility</div><div class="pv">Income $175k · 6-mo proof of funds · foreign credit (where accepted)</div>
+            <div class="pt">Alternative approval options</div>
+            <div class="chiprow" style="margin-top:4px"><span class="chip sel">Higher deposit</span><span class="chip sel">Proof of funds</span><span class="chip sel">Employer letter</span><span class="chip">Guarantor</span><span class="chip">Prepaid rent</span></div>
+            <div class="alt"><b>Proposed:</b> income at 5× rent + a larger deposit in lieu of a US co-signer, where permitted.</div>
+          </div>
+          <div class="spacer"></div>
+          <button class="btn-primary" onclick="next()">Approve this packet for use →</button>
+          <button class="btn-ghost" onclick="next()">Edit</button>
+        </div>
+
+        <!-- 15 AUTHORIZE -->
+        <div class="screen" data-ph="mission">
+          <div class="k-app">Let Gather search</div>
+          <div class="h-app">Here's what we'll do.</div>
+          <ul class="cl">
+            <li><span class="ci">1</span> Find buildings that may accept newcomer profiles</li>
+            <li><span class="ci">2</span> Call leasing offices on your setup line</li>
+            <li><span class="ci">3</span> Ask about no-credit policies, where applicable</li>
+            <li><span class="ci">4</span> Share your packet, with your approval</li>
+            <li><span class="ci">5</span> Track responses & follow up</li>
+          </ul>
+          <div class="consent"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7fe6a8" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6z"/></svg><span>Gather may call or message leasing offices on your behalf about requirements. You approve before any application is submitted.</span></div>
+          <div class="spacer"></div>
+          <button class="btn-primary" onclick="next()">Authorize Gather to contact leasing offices</button>
+        </div>
+
+        <!-- 16 LIVE CALLING -->
+        <div class="screen" data-ph="execute">
+          <div class="k-app">Live · acting on your behalf</div>
+          <div class="h-app">Gather is calling leasing offices.</div>
+          <div class="live">
+            <div class="top"><span class="pulse"></span><b>Calling now</b><span id="callcount">1 of 14</span></div>
+            <div class="num">On your setup line · logged · you can stop anytime</div>
+          </div>
+          <div class="feed" id="callFeed"></div>
+          <div class="spacer"></div>
+          <button class="btn-primary" id="liveBtn" onclick="next()" style="opacity:.5;pointer-events:none">Calling…</button>
+        </div>
+
+        <!-- 17 RESULTS -->
+        <div class="screen" data-ph="execute">
+          <div class="k-app">Results</div>
+          <div class="h-app">We contacted 14 properties.</div>
+          <div class="statgrid">
+            <div class="statbox g"><b>5</b><span>may accept newcomer profile</span></div>
+            <div class="statbox"><b>3</b><span>may need a higher deposit</span></div>
+            <div class="statbox"><b>2</b><span>may need a guarantor</span></div>
+            <div class="statbox"><b>4</b><span>don't accept no-credit</span></div>
+          </div>
+          <div class="prop sel" onclick="this.classList.toggle('sel')">
+            <div class="ph"><div><b>Lytton Gardens</b><div class="loc">Palo Alto · 1BR</div></div><span class="rent">$3,150</span></div>
+            <div class="meta"><span class="m good">May accept no credit</span><span class="m">Deposit 1.5×</span></div>
+            <div class="conf"><span>confidence</span><div class="bar"><i style="width:92%"></i></div><span>92%</span><span class="act">Apply →</span></div>
+          </div>
+          <div class="prop sel" onclick="this.classList.toggle('sel')">
+            <div class="ph"><div><b>Forest Ave Lofts</b><div class="loc">Palo Alto · 1BR</div></div><span class="rent">$3,300</span></div>
+            <div class="meta"><span class="m good">May accept no credit</span><span class="m">No co-signer</span></div>
+            <div class="conf"><span>confidence</span><div class="bar"><i style="width:86%"></i></div><span>86%</span><span class="act">Apply →</span></div>
+          </div>
+          <div class="prop" onclick="this.classList.toggle('sel')">
+            <div class="ph"><div><b>Channing House</b><div class="loc">Menlo Park · 1BR</div></div><span class="rent">$2,980</span></div>
+            <div class="meta"><span class="m good">May accept no credit</span><span class="m">Higher deposit</span></div>
+            <div class="conf"><span>confidence</span><div class="bar"><i style="width:78%"></i></div><span>78%</span><span class="act">Apply →</span></div>
+          </div>
+          <div class="spacer"></div>
+          <button class="btn-primary" onclick="next()">Apply to selected →</button>
+        </div>
+
+        <!-- 18 APPROVAL CHECKPOINT -->
+        <div class="screen" data-ph="outcome">
+          <div class="k-app">Approval checkpoint</div>
+          <div class="h-app">Approve where we submit.</div>
+          <div class="sub-app">Nothing is sent until you say so.</div>
+          <div class="prop sel"><div class="ph"><div><b>Lytton Gardens</b><div class="loc">$3,150 · may accept no credit</div></div></div><div class="pick"><span class="chip sel" onclick="pick(this)">Apply</span><span class="chip" onclick="pick(this)">Save</span><span class="chip" onclick="pick(this)">Skip</span></div></div>
+          <div class="prop sel"><div class="ph"><div><b>Forest Ave Lofts</b><div class="loc">$3,300 · no co-signer</div></div></div><div class="pick"><span class="chip sel" onclick="pick(this)">Apply</span><span class="chip" onclick="pick(this)">Save</span><span class="chip" onclick="pick(this)">Skip</span></div></div>
+          <div class="prop"><div class="ph"><div><b>Channing House</b><div class="loc">$2,980 · higher deposit</div></div></div><div class="pick"><span class="chip" onclick="pick(this)">Apply</span><span class="chip sel" onclick="pick(this)">Save</span><span class="chip" onclick="pick(this)">Skip</span></div></div>
+          <div class="spacer"></div>
+          <button class="btn-primary" onclick="next()">Submit selected applications →</button>
+        </div>
+
+        <!-- 19 FOLLOW-UP + OUTCOME -->
+        <div class="screen" data-ph="outcome">
+          <div class="k-app">Follow-up & outcome</div>
+          <div class="win"><div class="big">3</div><h3>You have three viable options.</h3></div>
+          <div class="trk"><span class="tdot" style="background:var(--green)"></span> Lytton Gardens <span class="tst">Tour offered Tue · lowest deposit</span></div>
+          <div class="trk"><span class="tdot" style="background:var(--green)"></span> Forest Ave Lofts <span class="tst">Submitted · fastest move-in</span></div>
+          <div class="trk" style="border:0"><span class="tdot" style="background:var(--amber)"></span> Channing House <span class="tst">More docs · auto-sent</span></div>
+          <div class="consent" style="margin-top:12px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7fe6a8" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b style="color:#fff">Next:</b> Gather chases Forest Ave on Tue, tracked on your setup line. <b style="color:#fff">You:</b> confirm the Lytton tour.</span></div>
+          <div class="spacer"></div>
+          <button class="btn-primary" onclick="next()">Now build my credit →</button>
+        </div>
+
+        <!-- 20 FASTEST CREDIT PATH -->
+        <div class="screen" data-ph="build">
+          <div class="k-app">Build my US credit path</div>
+          <div class="h-app">Your fastest responsible path.</div>
+          <div class="sub-app">Get access now while building your US credit file over time — where permitted, where accepted.</div>
+          <div class="ranked">
+            <div class="rk done"><span class="ri">✓</span><div><b>Use your no-credit packet for housing</b><span>In progress — 3 viable options</span></div></div>
+            <div class="rk"><span class="ri">2</span><div><b>Open a newcomer-friendly bank account</b><span>Gather finds banks that accept your status</span></div></div>
+            <div class="rk"><span class="ri">3</span><div><b>Start with a secured card</b><span>Cash deposit → a reported US credit line</span></div></div>
+            <div class="rk"><span class="ri">4</span><div><b>Set up autopay + utilization alerts</b><span>Why low utilization may help</span></div></div>
+            <div class="rk"><span class="ri">5</span><div><b>Report rent where available</b><span>Add rental history where reporting exists</span></div></div>
+            <div class="rk" style="border:0"><span class="ri">6</span><div><b>Recheck visibility in 60–90 days</b><span>See when your first account appears</span></div></div>
+          </div>
+          <div class="considered"><span class="cc">Foreign-credit translation</span><span class="cc">Authorized user</span><span class="cc">Credit-builder</span><span class="cc">Bank relationship</span></div>
+          <div class="disc">May help, where accepted — not a guarantee. Gather is not a lender or credit bureau, and doesn't sell credit scores. We help with access and progress.</div>
+          <div class="spacer" style="min-height:12px"></div>
+          <button class="btn-primary" onclick="next()">Turn on credit-building →</button>
+        </div>
+
+        <!-- 21 CREDIT BUILDER AUTOPILOT -->
+        <div class="screen" data-ph="build">
+          <div class="k-app">Credit Builder Autopilot</div>
+          <div class="h-app">Build credit, avoid the mistakes.</div>
+          <div class="sub-app">Reminders and education only — you stay in control.</div>
+          <div class="switchrow"><div class="tx"><b>Payment reminders</b><span>Due dates, autopay nudges, missed-payment warnings</span></div><div class="sw on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="switchrow"><div class="tx"><b>Utilization guidance</b><span>Alert if balance is high vs limit; pay before statement</span></div><div class="sw on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="switchrow"><div class="tx"><b>Application discipline</b><span>Warn before too many applications / hard pulls</span></div><div class="sw on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="switchrow"><div class="tx"><b>Reporting tracker</b><span>When your first account should appear</span></div><div class="sw on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="switchrow" style="border:0"><div class="tx"><b>Graduation tracker</b><span>Secured → unsecured · starter → better card</span></div><div class="sw" onclick="this.classList.toggle('on')"></div></div>
+          <div class="disc">Reminders and education, not financial advice. We never claim to report to bureaus unless true and disclosed.</div>
+          <div class="spacer" style="min-height:12px"></div>
+          <button class="btn-primary" onclick="next()">Turn on credit-building reminders</button>
+        </div>
+
+        <!-- 22 DONE / NEXT -->
+        <div class="screen" data-ph="build">
+          <div class="win"><div class="big" style="font-size:38px">You're on your way.</div><h3>Housed, banked path, and credit started.</h3><div class="sub-app" style="margin-top:6px">One profile and one setup line — every next task gets easier.</div></div>
+          <div class="handoff"><div class="hl">Next mission unlocked</div>Your new address unlocks the DMV, insurance and your SSN filing. Keep the momentum.</div>
+          <div class="next-mission" onclick="goto(10)"><div class="nmi">🏦</div><div><b>Get me banked</b><span>Open an account to pay rent</span></div></div>
+          <div class="next-mission" onclick="goto(10)"><div class="nmi">🛡️</div><div><b>Get me covered</b><span>Renter's insurance for the lease</span></div></div>
+          <div class="spacer"></div>
+          <button class="btn-primary" onclick="goto(0)">↺ Replay the flow</button>
+        </div>
+
+      </div>
+      <div class="home-ind"></div>
+    </div></div>
+
+    <div class="controls">
+      <button class="nbtn" id="prevBtn" onclick="prev()">←</button>
+      <div class="counter">Screen <b id="cur">1</b> / 22</div>
+      <button class="nbtn" id="nextBtn" onclick="next()">→</button>
+    </div>
+    <div class="dots" id="dots"></div>
+  </div>
+
+  <aside class="ctx">
+    <div class="ck">Behind the screen</div>
+    <h2 id="ctxTitle">Welcome</h2>
+    <span class="ph-now" id="ctxPhase">Phase · Orient</span>
+    <div class="ctx-block"><div class="lab">Gather value add</div><p id="ctxValue"></p></div>
+    <div class="ctx-block"><div class="lab">Behind the scenes</div><p id="ctxBehind"></p></div>
+    <div class="moment" id="ctxMoment"><div class="ml">Key product moment</div><p id="ctxMomentText"></p></div>
+  </aside>
+</section>
+
+<section class="endnote wrap">
+  <a class="btn fill" href="index.html">← Back to the overview</a>
+  <a class="btn" href="setup-score.html">Get your US Setup Score →</a>
+</section>
+
+<footer><div class="wrap foot-in">
+  <span>Gather — get approved before the US system recognizes you.</span>
+  <span><a href="https://www.gatherat.ai" target="_blank" rel="noopener">gatherat.ai</a> · <a href="mailto:reachout@gatherat.ai">reachout@gatherat.ai</a></span>
+</div></footer>
+
+<script>
+const screens=[...document.querySelectorAll('.screen')];
+const N=screens.length; let i=0;
+const META=[
+ {t:"Welcome",ph:"Orient",val:"Frames the problem emotionally and sets the trust boundary up front.",beh:"Creates the user session."},
+ {t:"Goals",ph:"Orient",val:"Forces prioritisation — pick up to three, not a generic assistant.",beh:"Tags intent and routes to the right missions."},
+ {t:"Timing",ph:"Orient",val:"Personalises urgency and the sequence.",beh:"Sets arrival stage, destination and origin."},
+ {t:"Situation",ph:"Orient",val:"Turns vague pain into a structured newcomer profile.",beh:"Captures status, income and housing-by date."},
+ {t:"Credit readiness scan",ph:"Diagnose",val:"Solves credit access first — not a score for its own sake.",beh:"Captures SSN/ITIN, bank, reported accounts, foreign credit, funds.",mom:"“Qualified but invisible” — reframes credit as approval, not a number."},
+ {t:"Credit access diagnosis",ph:"Diagnose",val:"Names the real blocker and the fastest responsible path.",beh:"Maps status; recommends approve-first, build-in-parallel.",mom:"“Get approved using documents first, build credit in parallel.”"},
+ {t:"Setup plan",ph:"Set up",val:"Tells the user what to do first, second, third.",beh:"Builds the ordered task graph across missions."},
+ {t:"Setup number",ph:"Set up",val:"A US line for institutions — without switching the primary SIM.",beh:"Provisions a second/admin line; routes calls, SMS, callbacks.",mom:"“Your US setup number” — a second line, never a forced transfer."},
+ {t:"Build profile",ph:"Set up",val:"One reusable packet for landlords, banks, insurers, DMV.",beh:"Secure vault + structured extraction.",mom:"“Upload once, use everywhere” — reusable memory and switching cost."},
+ {t:"Profile review",ph:"Set up",val:"Makes the user feel represented and ready.",beh:"Generates the institution-facing packet; flags missing items."},
+ {t:"Choose mission",ph:"Mission",val:"Converts the plan from checklist to execution.",beh:"Creates the first task; surfaces the credit-path mission too."},
+ {t:"Housing needs",ph:"Mission",val:"Makes Gather useful with the user's real criteria.",beh:"Builds the search + outreach list."},
+ {t:"Rental readiness",ph:"Mission",val:"Shows why landlords stall — and the way around it.",beh:"Maps strengths vs gaps; surfaces alternative approval routes."},
+ {t:"Approval packet",ph:"Mission",val:"Packages identity into something a landlord can approve, without a score.",beh:"Generates intro, evidence and a no-credit explanation.",mom:"No-Credit Approval Packet — credit access before a credit file."},
+ {t:"Authorize",ph:"Mission",val:"Clear agency boundary — explicit consent before acting.",beh:"Consent + authorization checkpoint logged on the setup line."},
+ {t:"Live calling",ph:"Execute",val:"The magic moment — Gather acts in the real world.",beh:"Calls / SMS / callback logging on the setup number, live.",mom:"“Calling leasing offices on your setup line” — why it's not a chatbot."},
+ {t:"Results",ph:"Execute",val:"Turns opaque friction into structured, comparable progress.",beh:"Summarises 14 calls; scores and ranks options.",mom:"“5 may accept” — careful language, real progress."},
+ {t:"Approval checkpoint",ph:"Outcome",val:"Helps the user decide, and keeps them in control.",beh:"Per-property Apply / Save / Skip before anything is sent."},
+ {t:"Follow-up & outcome",ph:"Outcome",val:"Owns the loop, then proves it: three viable homes, no co-signer.",beh:"Persistent workflow; best / fastest / lowest-deposit surfaced."},
+ {t:"Fastest credit path",ph:"Build credit",val:"Access now, file built over time — sequenced and responsible.",beh:"Ranks secured card, bank path, rent reporting, foreign credit.",mom:"“Don't sell credit scores — sell credit access and progress.”"},
+ {t:"Credit Builder Autopilot",ph:"Build credit",val:"Helps users avoid early credit mistakes after they start.",beh:"Payment, utilization, application-discipline and reporting nudges.",mom:"Reminders and education only — never financial advice."},
+ {t:"You're on your way",ph:"Build credit",val:"One-time setup becomes ongoing life admin.",beh:"Closes the arc; recommends the next highest-leverage mission."},
+];
+const dotsEl=document.getElementById('dots');
+META.forEach((_,k)=>{const d=document.createElement('i'); d.onclick=()=>goto(k); dotsEl.appendChild(d);});
+const dots=[...dotsEl.children];
+function render(){
+  screens.forEach((s,k)=>s.classList.toggle('active',k===i));
+  document.getElementById('cur').textContent=i+1;
+  document.getElementById('prevBtn').disabled=i===0;
+  document.getElementById('nextBtn').disabled=i===N-1;
+  dots.forEach((d,k)=>{d.classList.toggle('on',k===i); d.classList.toggle('seen',k<i);});
+  const ph=screens[i].dataset.ph;
+  document.querySelectorAll('#phaseRibbon .ph').forEach(p=>p.classList.toggle('on',p.dataset.ph===ph));
+  const m=META[i];
+  document.getElementById('ctxTitle').textContent=m.t;
+  document.getElementById('ctxPhase').textContent="Phase · "+m.ph;
+  document.getElementById('ctxValue').textContent=m.val;
+  document.getElementById('ctxBehind').textContent=m.beh;
+  const mo=document.getElementById('ctxMoment');
+  if(m.mom){mo.classList.add('show'); document.getElementById('ctxMomentText').textContent=m.mom;} else mo.classList.remove('show');
+  if(i===15) startCalls();
+}
+function next(){ if(i<N-1){i++;render();} }
+function prev(){ if(i>0){i--;render();} }
+function goto(k){ i=Math.max(0,Math.min(N-1,k)); render(); }
+function tog(el){ el.classList.toggle('sel'); }
+function solo(el){ [...el.parentNode.children].forEach(c=>{if(c.classList.contains('opt'))c.classList.remove('sel');}); el.classList.add('sel'); }
+function pick(el){ [...el.parentNode.children].forEach(c=>c.classList.remove('sel')); el.classList.add('sel'); }
+function cs(el){ [...el.parentNode.children].forEach(c=>c.classList.remove('sel')); el.classList.add('sel'); }
+
+const CALLS=[
+ {a:"Lytton Gardens",s:"May accept no credit",c:"ok"},
+ {a:"Hamilton Ave Apts",s:"Voicemail",c:"mut"},
+ {a:"Forest Ave Lofts",s:"May accept no credit",c:"ok"},
+ {a:"University Terrace",s:"Requested documents",c:"mut"},
+ {a:"Oak Creek",s:"Doesn't accept",c:"bad"},
+ {a:"Channing House",s:"Higher deposit",c:"warn"},
+ {a:"Midtown Residences",s:"May accept no credit",c:"ok"},
+ {a:"Stanford West",s:"Needs guarantor",c:"warn"},
+ {a:"Birch Street",s:"Doesn't accept",c:"bad"},
+ {a:"Alma Plaza",s:"Higher deposit",c:"warn"},
+ {a:"Webster Court",s:"May accept no credit",c:"ok"},
+ {a:"Cambridge Court",s:"Needs guarantor",c:"warn"},
+ {a:"College Terrace",s:"May accept no credit",c:"ok"},
+ {a:"Sand Hill Commons",s:"Doesn't accept",c:"bad"},
+];
+let callsStarted=false;
+function startCalls(){
+  if(callsStarted) return; callsStarted=true;
+  const feed=document.getElementById('callFeed'), cc=document.getElementById('callcount'), btn=document.getElementById('liveBtn');
+  feed.innerHTML=''; let k=0;
+  (function step(){
+    if(k>=CALLS.length){ btn.style.opacity='1'; btn.style.pointerEvents='auto'; btn.textContent='See the results →'; cc.textContent='14 of 14 · done'; return; }
+    const c=CALLS[k]; const row=document.createElement('div'); row.className='row';
+    row.innerHTML=`<span>${c.a}</span><span class="st ${c.c}">${c.s}</span>`;
+    feed.appendChild(row); feed.scrollTop=feed.scrollHeight;
+    k++; cc.textContent=k+' of 14'; setTimeout(step,440);
+  })();
+}
+document.addEventListener('keydown',e=>{ if(e.key==='ArrowRight')next(); if(e.key==='ArrowLeft')prev(); });
+render();
+</script>
+</body>
+</html>

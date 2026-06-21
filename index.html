@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gather · Three Newcomer Journeys</title>
+<meta name="description" content="New to the US, economically qualified but institutionally invisible. Three journeys where Gather turns the phone line into an execution agent — one line, no switch.">
+<meta property="og:title" content="Gather · Three Newcomer Journeys">
+<meta property="og:description" content="One line, no switch. The execution layer for becoming institutionally real in the US.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#F4EEDF; --cream-2:#EFE8D6;
+  --ink:#16140E; --ink-soft:#3a362c;
+  --black:#000000;
+  --orange:#E8543A; --orange-deep:#d6452d;
+  --gray:#8d887b; --gray-2:#a6a193;
+  --line:rgba(0,0,0,.12); --line-soft:rgba(0,0,0,.07);
+  --sans:"Hanken Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans); background:var(--cream); color:var(--ink); -webkit-font-smoothing:antialiased; line-height:1.5}
+a{color:inherit;text-decoration:none}
+img.logo{height:30px;width:auto;display:block}
+.logo-dark{filter:brightness(0)}
+
+/* fixed chrome */
+.chrome{position:fixed; top:0; left:0; right:0; z-index:60; display:flex; align-items:center; justify-content:space-between; padding:30px 48px; pointer-events:none}
+.chrome a{pointer-events:auto}
+.chrome .pg{font-size:14px; letter-spacing:.12em; color:var(--gray); font-weight:500; font-variant-numeric:tabular-nums}
+.chrome.on-black img.logo{filter:none}
+.chrome.on-black .pg{color:rgba(255,255,255,.5)}
+@media(max-width:720px){ .chrome{padding:20px 22px} img.logo{height:24px} }
+
+/* deck */
+.slide{min-height:100vh; scroll-snap-align:start; position:relative; display:flex; flex-direction:column; justify-content:center; padding:120px 48px 96px}
+.deck{scroll-snap-type:y proximity}
+@media(max-width:720px){ .slide{padding:96px 22px 80px} }
+
+/* black slides */
+.slide.black{background:var(--black); color:var(--cream); align-items:center; text-align:center}
+.slide.black .lede{font-weight:300; font-size:clamp(38px,6.6vw,86px); line-height:1.04; letter-spacing:-.022em; max-width:16ch}
+.slide.black .lede .o{color:var(--orange)}
+.slide.black .logo-wrap{margin-bottom:44px}
+.slide.black .logo-wrap img{height:46px}
+.slide.black .stamp{margin-top:40px; font-size:13px; letter-spacing:.26em; color:rgba(255,255,255,.42); font-weight:600; text-transform:uppercase}
+.slide.black .sub{margin-top:22px; font-size:clamp(16px,1.8vw,20px); color:rgba(255,255,255,.62); font-weight:300; max-width:52ch}
+
+/* journey slides (cream, split) */
+.js{}
+.js .inner{max-width:1320px; width:100%; margin:0 auto; display:grid; grid-template-columns:1.12fr .88fr; gap:60px; align-items:center}
+.jcol{max-width:680px}
+.eyebrow{font-size:14px; letter-spacing:.14em; text-transform:uppercase; font-weight:700; margin-bottom:34px}
+.eyebrow .b{color:var(--orange)} .eyebrow .d{color:var(--gray); font-weight:600; letter-spacing:.06em}
+.headline{font-weight:300; font-size:clamp(34px,4.9vw,68px); line-height:1.06; letter-spacing:-.02em; margin-bottom:46px}
+.headline .o{color:var(--orange)}
+.rows{display:grid; gap:26px; max-width:600px}
+.row{display:grid; grid-template-columns:120px 1fr; gap:26px; align-items:start}
+.row .lab{font-size:12.5px; letter-spacing:.1em; text-transform:uppercase; font-weight:700; color:var(--orange); line-height:1.5; padding-top:3px}
+.row .bd{font-size:clamp(16px,1.45vw,19px); color:var(--ink-soft); font-weight:400; line-height:1.62}
+.row .bd b{font-weight:700; color:var(--ink)}
+.tapto{display:inline-flex; align-items:center; gap:14px; margin-top:48px; pointer-events:auto}
+.tapto .loop{width:40px;height:40px;border:1.5px solid var(--ink); border-radius:50%; display:flex; align-items:center; justify-content:center; transition:.3s}
+.tapto .loop svg{width:17px;height:17px}
+.tapto .txt{color:var(--orange); font-weight:700; font-size:16px; letter-spacing:.01em}
+.tapto:hover .loop{transform:rotate(-90deg); border-color:var(--orange)}
+.tapto:hover .loop svg{stroke:var(--orange)}
+
+@media(max-width:920px){
+  .js .inner{grid-template-columns:1fr; gap:44px}
+  .phone-col{order:-1; justify-self:center}
+}
+
+/* phone */
+.phone-col{display:flex; justify-content:center; align-items:center}
+.iphone{width:340px; max-width:84vw; aspect-ratio:340/710; background:#0c0c0d; border-radius:46px; padding:11px; box-shadow:0 40px 90px -30px rgba(40,30,10,.5), 0 12px 30px -12px rgba(40,30,10,.35); position:relative}
+.iphone::before{content:""; position:absolute; top:20px; left:50%; transform:translateX(-50%); width:108px; height:26px; background:#000; border-radius:16px; z-index:5}
+.ip-screen{position:relative; width:100%; height:100%; border-radius:36px; overflow:hidden; background:#0d0f12}
+.ip-bar{position:absolute; top:0; left:0; right:0; height:48px; display:flex; align-items:center; justify-content:space-between; padding:16px 26px 0; font-size:13px; font-weight:600; z-index:4}
+.ip-bar .dots{display:flex; gap:4px; align-items:center}
+.ip-body{position:absolute; inset:0; padding:54px 20px 24px; display:flex; flex-direction:column}
+/* dark app theme inside */
+.app-dark{background:#0d0f12; color:#f3f4f4}
+.app-dark .ip-bar{color:#f3f4f4}
+.app-light{background:#fff; color:#16140E}
+.app-light .ip-bar{color:#16140E}
+
+/* generic app bits */
+.aTitle{font-size:22px; font-weight:700; display:flex; align-items:center; justify-content:space-between}
+.aAvatar{width:30px;height:30px;border-radius:50%; background:linear-gradient(135deg,#9be86b,#8b7cf6)}
+.aMut{font-size:13px; color:#9aa0a6; margin-top:14px}
+.aBig{font-size:34px; font-weight:800; letter-spacing:-.02em; margin-top:2px}
+.aCardDark{margin-top:18px; height:130px; border-radius:18px; background:linear-gradient(135deg,#1c2418,#10130f); border:1px solid rgba(255,255,255,.06); position:relative; overflow:hidden}
+.aCardDark .shine{position:absolute; inset:0; background:radial-gradient(120px 80px at 80% 30%,rgba(155,232,107,.14),transparent)}
+.aCardDark .lbl{position:absolute; bottom:14px; right:16px; font-weight:700; font-size:14px}
+.aLine{margin-top:auto; border-radius:18px; padding:16px; background:linear-gradient(160deg,rgba(155,232,107,.12),rgba(155,232,107,.03)); border:1px solid rgba(155,232,107,.22)}
+.aLine .h{color:#b6f06a; font-weight:700; font-size:14px; margin-bottom:6px}
+.aLine .p{font-size:12px; color:#aeb3b0; line-height:1.5}
+.aLine .btn{margin-top:14px; background:#b6f06a; color:#0c0c0d; text-align:center; padding:13px; border-radius:999px; font-weight:700; font-size:14px}
+.aTabs{display:flex; justify-content:space-between; padding:14px 6px 2px; margin-top:14px; border-top:1px solid rgba(255,255,255,.07); font-size:12px; color:#6f757a}
+.aTabs .on{color:#f3f4f4; font-weight:600}
+.homebar{position:absolute; bottom:8px; left:50%; transform:translateX(-50%); width:120px; height:5px; border-radius:3px; background:rgba(255,255,255,.4); z-index:6}
+.app-light .homebar{background:rgba(0,0,0,.32)}
+
+/* light browser variant */
+.urlbar{background:#f0f0f0; border-radius:11px; padding:9px 12px; font-size:12px; color:#444; text-align:center; display:flex; align-items:center; justify-content:center; gap:6px}
+.coRow{display:flex; justify-content:space-between; align-items:flex-start; margin-top:20px}
+.coRow .big{font-size:26px; font-weight:800}
+.coTitle{font-size:18px; font-weight:700}
+.coSub{font-size:12.5px; color:#777; margin-top:3px}
+.callout{margin-top:20px; background:#fdeee9; border-radius:14px; padding:15px}
+.callout b{font-size:14px} .callout p{font-size:12.5px; color:#8a6f66; margin-top:5px; line-height:1.5}
+.coBtn{margin-top:auto; background:#111; color:#fff; text-align:center; padding:15px; border-radius:999px; font-weight:700; font-size:15px}
+.coGhost{text-align:center; font-size:13px; color:#888; margin-top:14px}
+
+/* setup map app */
+.mapList{margin-top:8px}
+.mapItem{display:flex; gap:13px; align-items:center; padding:13px 0; border-bottom:1px solid rgba(255,255,255,.07)}
+.mapItem .n{width:26px;height:26px;border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; flex:none}
+.n.ok{background:rgba(182,240,106,.16); color:#b6f06a} .n.help{background:rgba(232,84,58,.18); color:#ff8a6f} .n.miss{background:rgba(255,255,255,.08); color:#9aa0a6}
+.mapItem b{font-size:14px; font-weight:600; display:block} .mapItem span{font-size:11.5px; color:#9aa0a6}
+.pill-s{margin-left:auto; font-size:10px; padding:3px 8px; border-radius:999px; font-weight:700; flex:none}
+.pill-s.ok{background:rgba(182,240,106,.16); color:#b6f06a} .pill-s.help{background:rgba(232,84,58,.18); color:#ff8a6f} .pill-s.miss{background:rgba(255,255,255,.08); color:#9aa0a6}
+
+.closing .links{margin-top:40px; display:flex; gap:14px; flex-wrap:wrap; justify-content:center}
+.closing a.btn{pointer-events:auto; padding:14px 26px; border-radius:999px; font-weight:700; font-size:15px}
+.closing a.fill{background:var(--orange); color:#fff}
+.closing a.out{border:1.5px solid rgba(255,255,255,.3); color:var(--cream)}
+.closing a.out:hover{border-color:var(--cream)}
+.closing .contact{margin-top:30px; font-size:14px; color:rgba(255,255,255,.5)}
+.closing .contact a{color:var(--orange)}
+
+/* scroll hint */
+.hint{position:fixed; bottom:26px; left:50%; transform:translateX(-50%); z-index:55; font-size:12px; letter-spacing:.18em; text-transform:uppercase; color:var(--gray); display:flex; align-items:center; gap:10px; transition:opacity .4s}
+.hint.hide{opacity:0; pointer-events:none}
+.hint .ar{animation:bob 1.6s infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+
+.reveal{opacity:0; transform:translateY(20px); transition:opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1; transform:none}
+</style>
+</head>
+<body>
+
+<div class="chrome" id="chrome">
+  <a href="index.html"><img class="logo logo-dark" src="https://www.gatherat.ai/assets/gather-logo-light.svg" alt="gather" onerror="this.outerHTML='<span style=&quot;font-weight:800;font-size:24px;letter-spacing:-.02em&quot;>gather</span>'"></a>
+  <span class="pg" id="pg">01 / 06</span>
+</div>
+
+<main class="deck" id="deck">
+
+  <!-- 01 COVER -->
+  <section class="slide black" data-pg="01">
+    <div class="logo-wrap reveal"><img class="logo" src="https://www.gatherat.ai/assets/gather-logo-light.svg" alt="gather" onerror="this.outerHTML='<span style=&quot;font-weight:800;font-size:40px;color:#F4EEDF;letter-spacing:-.02em&quot;>gather</span>'"></div>
+    <h1 class="lede reveal">New to the US.<br>Invisible to <span class="o">the system.</span></h1>
+    <p class="sub reveal">Economically qualified, institutionally invisible. Three journeys, one line — no switch.</p>
+    <div class="stamp reveal">June 2026 · Confidential</div>
+  </section>
+
+  <!-- 02 DIVIDER -->
+  <section class="slide black" data-pg="02">
+    <h2 class="lede reveal">Three newcomer journeys.<br><span class="o">One line, no switch.</span></h2>
+    <p class="sub reveal">You keep your number. Gather adds a setup line with an agent inside it — one that diagnoses your blockers, gets you approved before you have a US credit score, and builds your credit path across every mission: housed, a credit path, banked, recognized, covered, family settled.</p>
+  </section>
+
+  <!-- 03 JOURNEY 01 -->
+  <section class="slide js" data-pg="03">
+    <div class="inner">
+      <div class="jcol">
+        <div class="eyebrow reveal"><span class="b">MISSION 01 · GET ME HOUSED</span> <span class="d">· the first, sharpest wedge</span></div>
+        <h2 class="headline reveal">Rent an apartment <span class="o">with no US credit score.</span></h2>
+        <div class="rows">
+          <div class="row reveal"><div class="lab">For the customer</div><div class="bd">Six portals auto-decline her before a human reads it. Gather builds <b>one reusable packet</b> — visa, verified income, bank proof — and calls leasing offices on her line until she has real options.</div></div>
+          <div class="row reveal"><div class="lab">For Gather</div><div class="bd">A <b>verified, carrier-linked identity</b> the agent acts through — not a bought lookup. The line makes the calls, owns the callbacks, and closes the loop.</div></div>
+        </div>
+        <a class="tapto reveal" href="journey-approval.html">
+          <span class="loop"><svg viewBox="0 0 24 24" fill="none" stroke="#16140E" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></span>
+          <span class="txt">Tap to get approved →</span>
+        </a>
+      </div>
+      <div class="phone-col reveal">
+        <div class="iphone"><div class="ip-screen app-dark">
+          <div class="ip-bar"><span>9:41</span><span class="dots">●&nbsp;||&nbsp;▮</span></div>
+          <div class="ip-body">
+            <div class="aTitle">Gather Line <span class="aAvatar"></span></div>
+            <div class="aMut">Housing mission · live</div>
+            <div class="aBig">2 approved</div>
+            <div class="aCardDark"><div class="shine"></div><div class="lbl">No co-signer</div></div>
+            <div class="aLine">
+              <div class="h">Lytton Gardens · 1BR</div>
+              <div class="p">Accepts newcomer profile. Deposit agreed, no co-signer. Packet submitted on your line.</div>
+              <div class="btn">Book a tour</div>
+            </div>
+            <div class="aTabs"><span class="on">Missions</span><span>Packet</span><span>Calls</span><span>Profile</span></div>
+          </div>
+          <div class="homebar"></div>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 JOURNEY 02 -->
+  <section class="slide js" data-pg="04">
+    <div class="inner">
+      <div class="jcol">
+        <div class="eyebrow reveal"><span class="b">THE SETUP AGENT</span> <span class="d">· just arrived, doesn't know the order</span></div>
+        <h2 class="headline reveal">Get a US Setup Score, then <span class="o">everything in the right order.</span></h2>
+        <div class="rows">
+          <div class="row reveal"><div class="lab">For the customer</div><div class="bd">SSN first, or bank, or apartment? He doesn't know. Gather sequences the whole path from his visa and city, then <b>executes it across every institution</b> at once.</div></div>
+          <div class="row reveal"><div class="lab">For Gather</div><div class="bd">The Gather number becomes his <b>admin line</b> — one profile, persistent memory, every deadline tracked. The line that stays after setup.</div></div>
+        </div>
+        <a class="tapto reveal" href="setup-score.html">
+          <span class="loop"><svg viewBox="0 0 24 24" fill="none" stroke="#16140E" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></span>
+          <span class="txt">Tap to get your score →</span>
+        </a>
+      </div>
+      <div class="phone-col reveal">
+        <div class="iphone"><div class="ip-screen app-dark">
+          <div class="ip-bar"><span>9:41</span><span class="dots">●&nbsp;||&nbsp;▮</span></div>
+          <div class="ip-body">
+            <div class="aTitle">Your US setup map</div>
+            <div class="aMut">Palo Alto · H-1B · 30-day plan</div>
+            <div class="mapList">
+              <div class="mapItem"><span class="n help">1</span><b>Housing</b><span class="pill-s help">We can help</span></div>
+              <div class="mapItem"><span class="n miss">2</span><b>Banking / Credit</b><span class="pill-s miss">Missing info</span></div>
+              <div class="mapItem"><span class="n ok">3</span><b>Tax ID · SSN</b><span class="pill-s ok">Ready</span></div>
+              <div class="mapItem"><span class="n help">4</span><b>DMV license</b><span class="pill-s help">We can help</span></div>
+              <div class="mapItem" style="border:0"><span class="n miss">5</span><b>Insurance</b><span class="pill-s miss">After housing</span></div>
+            </div>
+            <div class="aLine" style="margin-top:14px"><div class="btn">Start with housing</div></div>
+            <div class="aTabs"><span class="on">Map</span><span>Tasks</span><span>Docs</span><span>Line</span></div>
+          </div>
+          <div class="homebar"></div>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 JOURNEY 03 -->
+  <section class="slide js" data-pg="05">
+    <div class="inner">
+      <div class="jcol">
+        <div class="eyebrow reveal"><span class="b">MISSION 03 · GET ME RECOGNIZED</span> <span class="d">· DMV, SSN / ITIN, phone trees</span></div>
+        <h2 class="headline reveal">It beats the phone tree, <span class="o">so you never wait on hold.</span></h2>
+        <div class="rows">
+          <div class="row reveal"><div class="lab">For the customer</div><div class="bd">The DMV and the ITIN line mean hours of hold music and dropped callbacks. The agent <b>waits, navigates and books</b> — she only shows up to the appointment.</div></div>
+          <div class="row reveal"><div class="lab">For Gather</div><div class="bd">A telco-native workflow: calls, voicemail, callbacks, escalation — <b>tracked to resolution</b>. The hardest proof that this is not a chatbot.</div></div>
+        </div>
+        <a class="tapto reveal" href="journey-government.html">
+          <span class="loop"><svg viewBox="0 0 24 24" fill="none" stroke="#16140E" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></span>
+          <span class="txt">Tap to skip the line →</span>
+        </a>
+      </div>
+      <div class="phone-col reveal">
+        <div class="iphone"><div class="ip-screen app-light">
+          <div class="ip-bar"><span>9:41</span><span class="dots">●&nbsp;||&nbsp;▮</span></div>
+          <div class="ip-body">
+            <div class="urlbar">🔒 dmv.ca.gov/appointments</div>
+            <div class="coRow"><div><div class="coTitle">Real ID · License</div><div class="coSub">Palo Alto field office</div></div></div>
+            <div class="callout"><b>Appointment booked ✓</b><p>Tue, 10:40 AM. Gather waited 38 min on hold and confirmed your slot. Document checklist sent to your line.</p></div>
+            <div class="callout" style="background:#eef6ec"><b>ITIN · status tracked</b><p>Form W-7 prepared. Agent is chasing the IRS line and will update you — no need to call.</p></div>
+            <div class="coBtn">View my checklist</div>
+            <div class="coGhost">Gather handles the callbacks</div>
+          </div>
+          <div class="homebar"></div>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 CLOSING -->
+  <section class="slide black closing" data-pg="06">
+    <h2 class="lede reveal">Get set up in the US <span class="o">without doing it all yourself.</span></h2>
+    <p class="sub reveal">Start with your Setup Score, or watch the whole flow play out screen by screen.</p>
+    <div class="links reveal">
+      <a class="btn fill" href="setup-score.html">Get your US Setup Score →</a>
+      <a class="btn out" href="prototype.html">Open the prototype</a>
+    </div>
+    <div class="contact reveal">gatherat.ai · <a href="mailto:reachout@gatherat.ai">reachout@gatherat.ai</a></div>
+  </section>
+
+</main>
+
+<div class="hint" id="hint"><span>Scroll</span><span class="ar">↓</span></div>
+
+<script>
+const slides=[...document.querySelectorAll('.slide')];
+const pg=document.getElementById('pg');
+const chrome=document.getElementById('chrome');
+const hint=document.getElementById('hint');
+const total=slides.length;
+
+const io=new IntersectionObserver((es)=>{
+  es.forEach(e=>{
+    if(e.isIntersecting){
+      const s=e.target;
+      pg.textContent=(s.dataset.pg)+' / '+String(total).padStart(2,'0');
+      chrome.classList.toggle('on-black', s.classList.contains('black'));
+      s.querySelectorAll('.reveal').forEach((el,i)=>{ el.style.transitionDelay=(i*0.08)+'s'; el.classList.add('in'); });
+    }
+  });
+},{threshold:.5});
+slides.forEach(s=>io.observe(s));
+
+addEventListener('scroll',()=>{ if(scrollY>200) hint.classList.add('hide'); else hint.classList.remove('hide'); },{passive:true});
+
+// arrow-key / space deck nav
+let idx=0;
+function snapTo(i){ idx=Math.max(0,Math.min(total-1,i)); slides[idx].scrollIntoView({behavior:'smooth'}); }
+addEventListener('keydown',e=>{
+  if(['ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault(); snapTo(idx+1);}
+  if(['ArrowUp','PageUp'].includes(e.key)){e.preventDefault(); snapTo(idx-1);}
+});
+// track current index on scroll
+const io2=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting) idx=slides.indexOf(e.target);})},{threshold:.6});
+slides.forEach(s=>io2.observe(s));
+</script>
+</body>
+</html>

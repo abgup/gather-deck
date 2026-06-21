@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Get your US Setup Score · Gather</title>
+<meta name="description" content="Two minutes. Answer a few questions and Gather scores how ready you are to be operational in the US — your top blockers, and the order to fix them.">
+<meta property="og:title" content="Get your US Setup Score · Gather">
+<meta property="og:description" content="How ready are you to be operational in America? Get your score, blockers, and sequence.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#F4EEDF; --cream-2:#EFE8D6; --panel:#FBF8F0;
+  --ink:#16140E; --muted:#6f6a5e; --faint:#9a9485;
+  --line:rgba(0,0,0,.12); --line-soft:rgba(0,0,0,.07);
+  --orange:#E8543A; --green:#2f9e6f; --amber:#c98a2e; --red:#c0492f;
+  --sans:"Hanken Grotesk",-apple-system,BlinkMacSystemFont,sans-serif;
+  --maxw:1060px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans); background:var(--cream); color:var(--ink); -webkit-font-smoothing:antialiased; line-height:1.55}
+body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none; background:radial-gradient(680px 520px at 86% -8%, rgba(232,84,58,.06), transparent 60%)}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:var(--maxw); margin:0 auto; padding:0 28px; position:relative; z-index:1}
+em{font-style:normal; color:var(--orange)}
+
+header.nav{position:sticky; top:0; z-index:50; backdrop-filter:blur(14px); background:rgba(244,238,223,.72); border-bottom:1px solid var(--line-soft)}
+.nav-in{max-width:var(--maxw); margin:0 auto; padding:15px 28px; display:flex; align-items:center; justify-content:space-between; gap:24px}
+.brand img{height:22px; filter:brightness(0); display:block}
+.nav-links{display:flex; gap:24px; align-items:center; font-size:14px; color:var(--muted)}
+.nav-links a:hover{color:var(--ink)}
+.nav-links .pill{border:1px solid var(--line); padding:7px 14px; border-radius:999px; color:var(--ink)}
+.nav-links .pill:hover{border-color:var(--orange); color:var(--orange)}
+@media(max-width:680px){ .nav-links a:not(.pill){display:none} }
+
+.hero{padding:62px 0 24px; text-align:center}
+.eyebrow{display:inline-flex; align-items:center; gap:9px; font-size:12.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); border:1px solid var(--line); padding:7px 15px; border-radius:999px; margin-bottom:24px; font-weight:600}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--orange);box-shadow:0 0 10px var(--orange)}
+.hero h1{font-weight:300; letter-spacing:-.02em; font-size:clamp(36px,5.6vw,66px); line-height:1.03; margin-bottom:16px}
+.hero p{font-size:clamp(16px,2vw,19px); color:var(--muted); max-width:560px; margin:0 auto}
+
+.card{background:var(--panel); border:1px solid var(--line); border-radius:24px; padding:38px; margin:30px 0 70px; box-shadow:0 30px 60px -36px rgba(40,30,10,.4)}
+@media(max-width:640px){ .card{padding:24px} }
+.q{padding:20px 0; border-bottom:1px solid var(--line-soft)}
+.q:first-child{padding-top:0} .q:last-of-type{border-bottom:0}
+.q .label{font-size:13px; letter-spacing:.04em; font-weight:700; color:var(--orange); text-transform:uppercase; margin-bottom:12px}
+.q .ask{font-weight:500; font-size:17px; margin-bottom:13px}
+.chiprow{display:flex; gap:9px; flex-wrap:wrap}
+.chip{padding:10px 16px; border:1px solid var(--line); border-radius:999px; font-size:14px; cursor:pointer; transition:.2s; background:#fff; user-select:none}
+.chip:hover{border-color:var(--orange)}
+.chip.sel{background:var(--orange); color:#fff; border-color:var(--orange); font-weight:600}
+.inp{padding:12px 14px; border:1px solid var(--line); border-radius:12px; background:#fff; font-size:15px; color:var(--ink); width:100%; font-family:var(--sans)}
+.inp::placeholder{color:var(--faint)}
+.two{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+@media(max-width:560px){ .two{grid-template-columns:1fr} }
+.gobtn{display:flex; align-items:center; justify-content:center; gap:9px; width:100%; margin-top:26px; padding:16px; border-radius:14px; background:var(--orange); color:#fff; font-weight:700; font-size:16px; border:none; cursor:pointer; font-family:var(--sans); transition:transform .2s, box-shadow .2s}
+.gobtn:hover{transform:translateY(-2px); box-shadow:0 14px 34px rgba(232,84,58,.3)}
+
+/* result */
+.result{display:none; margin:30px 0 70px; animation:rise .6s cubic-bezier(.2,.7,.2,1)}
+.result.show{display:block}
+@keyframes rise{from{opacity:0; transform:translateY(20px)} to{opacity:1; transform:none}}
+.score-card{display:grid; grid-template-columns:200px 1fr; gap:36px; align-items:center; background:var(--panel); border:1px solid var(--line); border-radius:24px; padding:36px}
+@media(max-width:640px){ .score-card{grid-template-columns:1fr; text-align:center; gap:20px; padding:26px} }
+.gauge{position:relative; width:200px; height:200px; margin:0 auto}
+.gauge svg{transform:rotate(-90deg)}
+.gauge .num{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center}
+.gauge .num b{font-size:52px; font-weight:800; line-height:1; letter-spacing:-.02em}
+.gauge .num span{font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--faint); margin-top:4px}
+.score-card h2{font-weight:300; font-size:clamp(24px,3.2vw,34px); letter-spacing:-.01em; margin-bottom:8px}
+.score-card .verdict{color:var(--muted); font-size:15.5px}
+.score-card .verdict b{color:var(--ink); font-weight:600}
+
+.sect{margin-top:34px}
+.sect h3{font-weight:600; font-size:13px; letter-spacing:.12em; text-transform:uppercase; color:var(--faint); margin-bottom:16px}
+.blockers{display:grid; gap:10px}
+.brow{display:flex; gap:13px; align-items:center; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:15px 18px}
+.brow .bi{width:30px;height:30px;border-radius:9px;background:rgba(192,73,47,.12);color:var(--red); display:flex;align-items:center;justify-content:center; flex:none; font-weight:700}
+.brow b{font-size:15px; font-weight:600; display:block} .brow span{font-size:13px; color:var(--muted)}
+.brow .fix{margin-left:auto; font-size:12px; color:var(--orange); font-weight:600; text-align:right; flex:none}
+
+.seq{display:flex; flex-wrap:wrap; gap:10px}
+.step-pill{display:flex; align-items:center; gap:10px; background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:9px 16px 9px 9px; font-size:14px; font-weight:500}
+.step-pill .n{width:24px;height:24px;border-radius:50%;background:var(--orange); color:#fff; font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center}
+.step-pill.lead{border-color:var(--orange); background:rgba(232,84,58,.07)}
+.arrow{color:var(--faint); align-self:center}
+
+.cta-final{margin-top:34px; text-align:center; background:#161310; color:var(--cream); border-radius:20px; padding:34px}
+.cta-final h3{font-weight:300; font-size:clamp(22px,3vw,30px); margin-bottom:8px}
+.cta-final h3 em{color:#ff8a6f}
+.cta-final p{color:rgba(255,255,255,.6); font-size:14.5px; max-width:440px; margin:0 auto 20px}
+.cta-final a.btn{display:inline-flex; gap:9px; align-items:center; padding:14px 26px; border-radius:999px; font-weight:700; font-size:15px; background:var(--orange); color:#fff}
+.cta-final a.btn.out{background:transparent; border:1.5px solid rgba(255,255,255,.3); color:var(--cream); margin-left:8px}
+.cta-final a.btn.out:hover{border-color:var(--cream)}
+.retake{display:block; text-align:center; margin-top:20px; font-size:13.5px; color:var(--muted); cursor:pointer}
+.retake:hover{color:var(--orange)}
+
+footer{border-top:1px solid var(--line-soft); padding:32px 0; color:var(--faint); font-size:13.5px}
+.foot-in{display:flex; justify-content:space-between; align-items:center; gap:18px; flex-wrap:wrap}
+.foot-in a:hover{color:var(--ink)}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="index.html"><img src="https://www.gatherat.ai/assets/gather-logo-light.svg" alt="gather" onerror="this.outerHTML='<span style=&quot;font-weight:800;font-size:22px&quot;>gather</span>'"></a>
+    <nav class="nav-links">
+      <a href="index.html">overview</a>
+      <a href="prototype.html">prototype</a>
+      <a href="journey-approval.html">journeys</a>
+      <a class="pill" href="mailto:reachout@gatherat.ai">reachout@gatherat.ai</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero wrap">
+  <div class="eyebrow"><span class="dot"></span> Free · about 2 minutes</div>
+  <h1>Get your <em>US Setup Score.</em></h1>
+  <p>How ready are you to be operational in America? Answer a few questions — we'll show your score, your top blockers, and the order to fix them.</p>
+</section>
+
+<section class="wrap">
+  <!-- QUESTIONNAIRE -->
+  <div class="card" id="quiz">
+    <div class="two">
+      <div class="q" style="border-bottom:0;padding-top:0">
+        <div class="label">Arrival</div>
+        <div class="ask">When do you land (or did you)?</div>
+        <input class="inp" type="text" id="arrival" placeholder="e.g. moving in 6 weeks" value="Just arrived">
+      </div>
+      <div class="q" style="border-bottom:0;padding-top:0">
+        <div class="label">Destination</div>
+        <div class="ask">Which US city / state?</div>
+        <input class="inp" type="text" id="city" placeholder="e.g. Palo Alto, CA" value="Palo Alto, CA">
+      </div>
+    </div>
+
+    <div class="q">
+      <div class="label">Status</div>
+      <div class="ask">What's your situation?</div>
+      <div class="chiprow" data-single><span class="chip sel">Skilled worker</span><span class="chip">International student</span><span class="chip">Founder</span><span class="chip">Spouse / dependent</span><span class="chip">Family</span></div>
+    </div>
+
+    <div class="q">
+      <div class="label">Housing</div>
+      <div class="ask">How soon do you need housing?</div>
+      <div class="chiprow" data-single><span class="chip">Already sorted</span><span class="chip">Within 1–2 months</span><span class="chip sel" data-urgent>Within 3 weeks</span></div>
+    </div>
+
+    <div class="q">
+      <div class="label">What you already have</div>
+      <div class="ask">Tap everything that's true for you in the US.</div>
+      <div class="chiprow" data-multi>
+        <span class="chip" data-have="credit">US credit score</span>
+        <span class="chip" data-have="ssn">SSN / ITIN</span>
+        <span class="chip" data-have="bank">US bank account</span>
+        <span class="chip" data-have="address">US address history</span>
+        <span class="chip" data-have="license">US driver's license</span>
+        <span class="chip" data-have="insurance">US insurance record</span>
+      </div>
+    </div>
+
+    <button class="gobtn" onclick="compute()">Get my US Setup Score →</button>
+  </div>
+
+  <!-- RESULT -->
+  <div class="result" id="result">
+    <div class="score-card">
+      <div class="gauge">
+        <svg width="200" height="200" viewBox="0 0 200 200">
+          <circle cx="100" cy="100" r="86" fill="none" stroke="rgba(0,0,0,.08)" stroke-width="16"/>
+          <circle id="arc" cx="100" cy="100" r="86" fill="none" stroke="var(--orange)" stroke-width="16" stroke-linecap="round" stroke-dasharray="540" stroke-dashoffset="540" style="transition:stroke-dashoffset 1.1s cubic-bezier(.2,.7,.2,1)"/>
+        </svg>
+        <div class="num"><b id="scoreNum">0</b><span>Setup Score</span></div>
+      </div>
+      <div>
+        <h2 id="verdictH">You're economically real — institutionally invisible.</h2>
+        <div class="verdict" id="verdictP"></div>
+      </div>
+    </div>
+
+    <div class="sect">
+      <h3>Your top blockers</h3>
+      <div class="blockers" id="blockers"></div>
+    </div>
+
+    <div class="sect">
+      <h3>Recommended sequence</h3>
+      <div class="seq" id="seq"></div>
+    </div>
+
+    <div class="cta-final">
+      <h3>Start with <em id="leadName">your biggest blocker</em>.</h3>
+      <p id="leadDesc">Gather builds your packet, makes the calls, and follows up until it's done.</p>
+      <a class="btn" href="prototype.html">Start my first mission →</a>
+      <a class="btn out" href="index.html">See how it works</a>
+    </div>
+    <span class="retake" onclick="retake()">↺ Retake the assessment</span>
+  </div>
+</section>
+
+<footer><div class="wrap foot-in">
+  <span>Gather — get set up in the US without doing it all yourself.</span>
+  <span><a href="https://www.gatherat.ai" target="_blank" rel="noopener">gatherat.ai</a> · <a href="mailto:reachout@gatherat.ai">reachout@gatherat.ai</a></span>
+</div></footer>
+
+<script>
+// single-select chip groups
+document.querySelectorAll('[data-single]').forEach(g=>{
+  g.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{
+    g.querySelectorAll('.chip').forEach(x=>x.classList.remove('sel')); c.classList.add('sel');
+  }));
+});
+// multi-select
+document.querySelectorAll('[data-multi] .chip').forEach(c=>c.addEventListener('click',()=>c.classList.toggle('sel')));
+
+const BLOCKERS={
+  credit:{t:"No US credit history",d:"Blocks housing, credit cards and some insurance.",fix:"Mission: Get housed →"},
+  address:{t:"No US address history",d:"Blocks banking, DMV and reliable mail.",fix:"Secured by housing"},
+  ssn:{t:"No SSN / ITIN",d:"Needed for tax, payroll and many applications.",fix:"Mission: Get recognized"},
+  bank:{t:"No US bank account",d:"You'll need one to pay rent and bills.",fix:"Mission: Get banked"},
+  license:{t:"No US driver's license",d:"State ID for daily life and verification.",fix:"Mission: Get recognized"},
+  insurance:{t:"No US insurance record",d:"Renter's, health and auto cover.",fix:"Mission: Get covered"},
+};
+// canonical sequence order
+const ORDER=["credit","address","bank","ssn","license","insurance"];
+const SEQLABEL={credit:"Housing",address:"Address",bank:"Banking",ssn:"Tax ID",license:"DMV",insurance:"Insurance"};
+
+function compute(){
+  const have=[...document.querySelectorAll('[data-have]')].filter(c=>c.classList.contains('sel')).map(c=>c.dataset.have);
+  const allKeys=Object.keys(BLOCKERS);
+  const missing=allKeys.filter(k=>!have.includes(k));
+  const urgent=document.querySelector('[data-urgent]')?.classList.contains('sel');
+
+  // score: base 100, each missing pillar costs, urgency trims a little
+  let score=100 - missing.length*13;
+  if(urgent) score-=6;
+  score=Math.max(8,Math.min(98,score));
+
+  // reveal
+  const res=document.getElementById('result');
+  res.classList.add('show');
+  res.scrollIntoView({behavior:'smooth'});
+
+  // gauge
+  const arc=document.getElementById('arc');
+  const circ=540;
+  setTimeout(()=>{ arc.style.strokeDashoffset=circ-(circ*score/100); },120);
+  // count up
+  const numEl=document.getElementById('scoreNum'); let n=0;
+  const tick=setInterval(()=>{ n+=Math.ceil(score/28); if(n>=score){n=score;clearInterval(tick);} numEl.textContent=n; },35);
+  // color by band
+  let col= score>=70?'var(--green)': score>=40?'var(--amber)':'var(--orange)';
+  arc.style.stroke=col; numEl.style.color=col;
+
+  // verdict
+  const vp=document.getElementById('verdictP');
+  if(score>=70) vp.innerHTML="You're in good shape. A few targeted tasks and you'll be fully operational. <b>"+missing.length+" gaps</b> left to close.";
+  else if(score>=40) vp.innerHTML="You have momentum but real blockers remain. <b>"+missing.length+" gaps</b> are slowing you down — and they stack.";
+  else vp.innerHTML="The system can't see you yet. <b>"+missing.length+" core gaps</b> are blocking housing, money and ID — but they unlock in a clear order.";
+
+  // blockers (show missing, ordered)
+  const bWrap=document.getElementById('blockers'); bWrap.innerHTML='';
+  const orderedMissing=ORDER.filter(k=>missing.includes(k));
+  if(orderedMissing.length===0){
+    bWrap.innerHTML='<div class="brow"><span class="bi" style="background:rgba(47,158,111,.14);color:var(--green)">✓</span><div><b>No major blockers</b><span>You\'re set up — Gather can help with ongoing life admin.</span></div></div>';
+  } else {
+    orderedMissing.forEach(k=>{
+      const b=BLOCKERS[k];
+      bWrap.insertAdjacentHTML('beforeend',`<div class="brow"><span class="bi">!</span><div><b>${b.t}</b><span>${b.d}</span></div><span class="fix">${b.fix}</span></div>`);
+    });
+  }
+
+  // sequence
+  const seq=document.getElementById('seq'); seq.innerHTML='';
+  const orderedAll=ORDER.filter(k=>missing.includes(k));
+  const seqKeys=orderedAll.length?orderedAll:["credit"];
+  seqKeys.forEach((k,idx)=>{
+    seq.insertAdjacentHTML('beforeend',`<div class="step-pill ${idx===0?'lead':''}"><span class="n">${idx+1}</span> ${SEQLABEL[k]}</div>`);
+    if(idx<seqKeys.length-1) seq.insertAdjacentHTML('beforeend','<span class="arrow">→</span>');
+  });
+
+  // lead mission
+  const lead=seqKeys[0];
+  const leadMap={
+    credit:["Rent without a US credit score","Gather builds your rental packet, calls leasing offices, and finds homes that accept newcomer profiles."],
+    address:["Get a US address","Lock down housing first — it unlocks banking, DMV and insurance."],
+    bank:["Open a US bank account","Gather finds banks that accept your status and books the appointment."],
+    ssn:["Get recognized","Gather preps your SSN/ITIN path and handles the government queue."],
+    license:["Get your license","Gather preps the DMV checklist and books your appointment."],
+    insurance:["Get covered","Gather compares cover, calls brokers, and sets up enrollment."],
+  };
+  document.getElementById('leadName').textContent=leadMap[lead][0];
+  document.getElementById('leadDesc').textContent=leadMap[lead][1];
+}
+function retake(){ document.getElementById('result').classList.remove('show'); document.getElementById('quiz').scrollIntoView({behavior:'smooth'}); }
+</script>
+</body>
+</html>

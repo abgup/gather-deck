@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gather · Government Queue Agent</title>
+<meta name="description" content="Mei needs a license and an ITIN — and faces phone trees, confusing forms and impossible appointments. Her Gather line waits on hold, books the slot, owns the callback loop, and tracks every status to done.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4EEDF; --bg-soft:#EFE8D6; --panel:#FBF8F0;
+  --ink:#16140E; --muted:#6f6a5e; --faint:#9a9485;
+  --line:rgba(0,0,0,.12); --line-soft:rgba(0,0,0,.07);
+  --accent:#E8543A; --accent-2:#E8543A; --warm:#cf7a39; --danger:#c0492f;
+  --theme:var(--accent);
+  --serif:"Hanken Grotesk",-apple-system,sans-serif;
+  --sans:"Hanken Grotesk",-apple-system,BlinkMacSystemFont,sans-serif;
+  --maxw:1120px;
+}
+/* phone interior keeps a dark context */
+.screen{ --muted:#9aa0a8; --faint:#6f757a; --ink:#f3f4f6; --line-soft:rgba(255,255,255,.07); --line:rgba(255,255,255,.10); }
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg); color:var(--ink); font-family:var(--sans); -webkit-font-smoothing:antialiased; line-height:1.6; overflow-x:hidden}
+body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:radial-gradient(680px 520px at 86% -6%, rgba(232,84,58,.06), transparent 60%)}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:var(--maxw); margin:0 auto; padding:0 28px; position:relative; z-index:1}
+em{font-style:normal; color:var(--accent)}
+
+#prog{position:fixed; top:0; left:0; height:2px; width:0; background:var(--theme); z-index:99; box-shadow:0 0 12px var(--theme)}
+
+header.nav{position:sticky; top:0; z-index:50; backdrop-filter:blur(14px); background:rgba(244,238,223,.72); border-bottom:1px solid var(--line-soft)}
+.nav-in{max-width:var(--maxw); margin:0 auto; padding:15px 28px; display:flex; align-items:center; justify-content:space-between; gap:24px}
+.brand{display:flex; align-items:center; gap:10px; font-weight:600}
+.brand img{height:21px; filter:brightness(0)}
+.back{font-size:13.5px; color:var(--muted)} .back:hover{color:var(--ink)}
+.nav-links{display:flex; gap:22px; align-items:center; font-size:13.5px; color:var(--muted)}
+.nav-links a:hover{color:var(--ink)}
+@media(max-width:680px){ .nav-links{display:none} }
+
+.jhero{padding:96px 0 70px}
+.jhero .ko{display:inline-flex; align-items:center; gap:9px; font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--theme); border:1px solid var(--line); padding:6px 14px; border-radius:999px; margin-bottom:30px}
+.jhero .ko .d{width:6px;height:6px;border-radius:50%;background:var(--theme);box-shadow:0 0 10px var(--theme)}
+.jhero h1{font-family:var(--serif); font-weight:300; letter-spacing:-.02em; font-size:clamp(38px,6vw,76px); line-height:1.04; max-width:15ch}
+.jhero .lede{margin-top:24px; font-size:clamp(17px,2vw,20px); color:var(--muted); max-width:640px}
+.persona{margin-top:40px; display:flex; gap:14px; flex-wrap:wrap}
+.chip{border:1px solid var(--line); border-radius:12px; padding:12px 16px; font-size:13.5px; color:var(--muted); background:var(--bg-soft)}
+.chip b{color:var(--ink); font-weight:500; font-family:var(--serif); font-size:15px; display:block; margin-bottom:2px}
+
+.scrolly{position:relative; padding:40px 0 60px}
+.scrolly .grid{display:grid; grid-template-columns:1fr 380px; gap:60px; align-items:start}
+.steps{display:flex; flex-direction:column}
+.step{min-height:78vh; display:flex; flex-direction:column; justify-content:center; padding:30px 0; opacity:.32; transition:opacity .45s ease}
+.step.active{opacity:1}
+.step .sn{font-family:var(--serif); font-size:13px; color:var(--faint); letter-spacing:.08em; margin-bottom:16px; display:flex; align-items:center; gap:12px}
+.step .sn .ln{height:1px; width:40px; background:var(--line)}
+.step h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,3.3vw,38px); line-height:1.14; letter-spacing:-.01em; margin-bottom:18px; color:#cfd2d8; transition:color .4s}
+.step.active h2{color:var(--ink)}
+.step .pain{color:var(--muted); font-size:16px; max-width:46ch}
+.step .pain .lbl{color:var(--danger); font-weight:500}
+.step .val{margin-top:18px; color:var(--ink); font-size:16px; max-width:46ch; border-left:2px solid var(--theme); padding-left:18px}
+.step .val .lbl{color:var(--theme); font-weight:600; display:block; font-size:12px; letter-spacing:.12em; text-transform:uppercase; margin-bottom:6px}
+.step .out{margin-top:18px; font-size:13.5px; color:var(--faint)}
+.step .out b{color:var(--ink); font-weight:500}
+
+.viz{position:sticky; top:96px; height:calc(100vh - 120px); display:flex; align-items:center; justify-content:center}
+.phone{width:330px; height:660px; max-height:84vh; border-radius:46px; background:linear-gradient(160deg,#1c1f25,#0d0f12); border:1px solid rgba(255,255,255,.12); box-shadow:0 40px 90px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06); padding:12px; position:relative}
+.phone::after{content:""; position:absolute; top:20px; left:50%; transform:translateX(-50%); width:120px; height:26px; background:#0a0b0d; border-radius:0 0 16px 16px; z-index:5}
+.screen{height:100%; border-radius:36px; background:#0c0e11; overflow:hidden; display:flex; flex-direction:column; position:relative}
+.shead{padding:30px 18px 12px; border-bottom:1px solid var(--line-soft); display:flex; align-items:center; gap:10px; background:linear-gradient(180deg,rgba(255,255,255,.03),transparent)}
+.shead .av{width:34px;height:34px;border-radius:50%; background:radial-gradient(circle at 30% 30%, var(--accent), #1a6f5d); display:flex;align-items:center;justify-content:center; font-size:14px; color:#04130e; font-weight:700}
+.shead .who{font-size:13.5px; font-weight:600} .shead .who small{display:block; color:var(--accent); font-size:10.5px; font-weight:500}
+.shead .sig{margin-left:auto; font-size:10px; color:var(--faint); display:flex; align-items:center; gap:5px}
+.shead .sig .d{width:6px;height:6px;border-radius:50%;background:var(--accent); box-shadow:0 0 8px var(--accent)}
+.feed{flex:1; overflow-y:auto; padding:16px 14px 24px; scroll-behavior:smooth}
+.feed::-webkit-scrollbar{width:0}
+.b{margin-bottom:11px; opacity:0; transform:translateY(10px); transition:opacity .5s ease, transform .5s ease; max-width:86%; font-size:12.6px; line-height:1.5}
+.b.on{opacity:1; transform:none}
+.b.sys{max-width:100%; text-align:center; color:var(--faint); font-size:10.5px; letter-spacing:.04em; text-transform:uppercase; margin:14px 0}
+.b.sys span{border:1px solid var(--line-soft); border-radius:999px; padding:4px 12px}
+.b.agent{margin-right:auto; background:rgba(95,227,192,.12); border:1px solid rgba(95,227,192,.25); color:#dffaf2; padding:10px 13px; border-radius:14px 14px 14px 4px}
+.b.them{margin-left:auto; background:#1a1d22; border:1px solid var(--line-soft); color:var(--muted); padding:10px 13px; border-radius:14px 14px 4px 14px}
+.b.ivr{margin-right:auto; background:#15140f; border:1px solid rgba(240,180,110,.22); color:#e9d8bf; padding:10px 13px; border-radius:14px 14px 14px 4px; font-style:italic}
+.b.user{margin-left:auto; background:rgba(240,180,110,.13); border:1px solid rgba(240,180,110,.3); color:#fbeed7; padding:10px 13px; border-radius:14px 14px 4px 14px}
+.b .tag{display:block; font-size:9.5px; letter-spacing:.08em; text-transform:uppercase; margin-bottom:4px; opacity:.7}
+.b.agent .tag{color:var(--accent)} .b.them .tag{color:var(--faint)} .b.ivr .tag{color:var(--warm)} .b.user .tag{color:var(--warm)}
+.hold{margin:6px 0 11px; opacity:0; transition:opacity .5s; display:flex; align-items:center; gap:8px; font-size:10.5px; color:var(--faint); justify-content:center}
+.hold.on{opacity:1}
+.hold .pulse{width:7px;height:7px;border-radius:50%;background:var(--warm); animation:pulse 1.4s infinite}
+@keyframes pulse{0%,100%{opacity:.3}50%{opacity:1}}
+.b.result{margin:14px auto 4px; max-width:100%; text-align:center; background:linear-gradient(180deg,rgba(240,180,110,.16),rgba(240,180,110,.04)); border:1px solid rgba(240,180,110,.35); border-radius:14px; padding:12px; color:#fdf3e3}
+.b.result b{font-family:var(--serif); font-size:16px; font-weight:500; display:block}
+.b.result small{color:var(--warm); font-size:10.5px}
+@media(max-width:900px){
+  .scrolly .grid{grid-template-columns:1fr; gap:0}
+  .viz{position:sticky; top:64px; height:auto; padding:14px 0 22px; background:linear-gradient(180deg,var(--bg) 70%, transparent); z-index:30}
+  .phone{width:280px; height:520px}
+  .step{min-height:auto; padding:34px 0; opacity:1}
+  .step h2{color:var(--ink)}
+}
+
+.ba{padding:80px 0; border-top:1px solid var(--line-soft)}
+.ba h2{font-family:var(--serif); font-weight:400; font-size:clamp(28px,4vw,44px); text-align:center; letter-spacing:-.02em; margin-bottom:14px}
+.ba .sub{text-align:center; color:var(--muted); margin-bottom:46px}
+.ba-grid{display:grid; grid-template-columns:1fr 1fr; gap:18px}
+@media(max-width:760px){ .ba-grid{grid-template-columns:1fr} }
+.ba-col{border:1px solid var(--line-soft); border-radius:18px; padding:8px 8px 14px}
+.ba-col .h{padding:16px 16px 12px; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--faint)}
+.ba-col.after .h{color:var(--theme)}
+.row{padding:14px 16px; border-top:1px solid var(--line-soft); font-size:14.5px; color:var(--muted)}
+.ba-col.after .row{color:var(--ink)}
+
+.stats{padding:70px 0; border-top:1px solid var(--line-soft)}
+.stats-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:20px; text-align:center}
+@media(max-width:680px){ .stats-grid{grid-template-columns:1fr} }
+.stat-c b{font-family:var(--serif); font-weight:500; font-size:clamp(38px,5vw,56px); color:var(--theme); display:block; line-height:1}
+.stat-c span{color:var(--muted); font-size:14px; display:block; margin-top:10px}
+
+.nextcta{padding:80px 0 40px; border-top:1px solid var(--line-soft); display:flex; justify-content:space-between; align-items:center; gap:30px; flex-wrap:wrap}
+.nextcta .l .k{font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--faint); margin-bottom:10px}
+.nextcta .l h3{font-family:var(--serif); font-weight:400; font-size:clamp(24px,3.4vw,34px)}
+.nextcta a.next{display:inline-flex; gap:10px; align-items:center; padding:14px 24px; border-radius:999px; border:1px solid var(--line); font-size:15px; transition:border-color .25s, color .25s}
+.nextcta a.next:hover{border-color:var(--theme); color:var(--theme)}
+
+footer{border-top:1px solid var(--line-soft); padding:38px 0; color:var(--faint); font-size:13.5px}
+.foot-in{display:flex; justify-content:space-between; align-items:center; gap:18px; flex-wrap:wrap}
+.foot-in a:hover{color:var(--ink)}
+.reveal{opacity:0; transform:translateY(22px); transition:opacity .7s ease, transform .7s ease}
+.reveal.in{opacity:1; transform:none}
+</style>
+</head>
+<body>
+<div id="prog"></div>
+
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="index.html">
+      <img src="https://www.gatherat.ai/assets/gather-logo-light.svg" alt="Gather" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'">
+      <span style="display:none;font-family:var(--serif);font-size:19px">Gather</span>
+    </a>
+    <nav class="nav-links">
+      <a class="back" href="index.html">← all journeys</a>
+      <a href="journey-approval.html">No-Credit Approval</a>
+      <a href="journey-setup.html">US Setup</a>
+      <a href="prototype.html">prototype</a>
+      <a href="mailto:reachout@gatherat.ai">reachout@gatherat.ai</a>
+    </nav>
+  </div>
+</header>
+
+<section class="jhero wrap">
+  <div class="ko"><span class="d"></span> Journey 03 · Government Queue Agent</div>
+  <h1>Beating the DMV and the ITIN line — without losing a single day.</h1>
+  <p class="lede">Mei is a grad student's spouse who needs a California license and an ITIN. The forms are baffling, the appointments are gone in seconds, and the help lines are 40-minute phone trees. Her Gather line simply does the waiting, the calling and the chasing.</p>
+  <div class="persona">
+    <div class="chip"><b>Mei Lin, 31</b>Dependent spouse, recently arrived from Taipei</div>
+    <div class="chip"><b>Needs</b>CA driver's license + ITIN (no SSN eligibility)</div>
+    <div class="chip"><b>Facing</b>Phone trees, vanishing slots, confusing forms, callbacks</div>
+  </div>
+</section>
+
+<section class="scrolly wrap">
+  <div class="grid">
+    <div class="steps">
+
+      <div class="step" data-step="1">
+        <div class="sn"><span class="ln"></span> The maze</div>
+        <h2>Forty minutes on hold, then "please call back during business hours."</h2>
+        <p class="pain"><span class="lbl">Today:</span> The DMV site shows no appointments for 90 days. The IRS ITIN line is an endless menu. Every office has different rules, and nobody confirms what she actually needs to bring.</p>
+        <div class="out">Hours of her life spent refreshing portals and listening to hold music.</div>
+      </div>
+
+      <div class="step" data-step="2">
+        <div class="sn"><span class="ln"></span> Get it right first</div>
+        <h2>A state-specific checklist, so nothing gets rejected at the counter.</h2>
+        <p class="pain"><span class="lbl">Today:</span> Requirements vary by state and are easy to miss — one wrong document means a wasted trip and a new 90-day wait.</p>
+        <div class="val"><span class="lbl">Gather</span>Prepares the exact California checklist and the W-7 packet, pre-fills the forms from her stored profile, and flags every document she must physically bring.</div>
+        <div class="out"><b>Output:</b> a DMV-ready and ITIN-ready packet, verified before she leaves home.</div>
+      </div>
+
+      <div class="step" data-step="3">
+        <div class="sn"><span class="ln"></span> The line does the waiting</div>
+        <h2>The agent sits in the phone tree so she never has to.</h2>
+        <p class="pain"><span class="lbl">Today:</span> Reaching a human means 40 minutes of menus during the exact hours she's in class.</p>
+        <div class="val"><span class="lbl">Gather</span>Calls the DMV and the IRS ITIN line on Mei's behalf, navigates the menus, waits on hold, and only needs her when a human is actually on the line.</div>
+        <div class="out"><b>Output:</b> the calls get made — at scale, without her time.</div>
+      </div>
+
+      <div class="step" data-step="4">
+        <div class="sn"><span class="ln"></span> Book it · own the callback</div>
+        <h2>It catches the slot the moment one opens, and never drops a callback.</h2>
+        <p class="pain"><span class="lbl">Today:</span> Appointments appear and vanish in seconds; missed callbacks reset everything.</p>
+        <div class="val"><span class="lbl">Gather</span>Monitors for openings, books the appointment, confirms by SMS, and owns the callback loop — voicemail, escalation, follow-up — until each thread is closed.</div>
+        <div class="out"><b>Output:</b> a booked DMV slot and an ITIN appointment, confirmed.</div>
+      </div>
+
+      <div class="step" data-step="5">
+        <div class="sn"><span class="ln"></span> Tracked to done</div>
+        <h2>It tells her where everything stands — before she even asks.</h2>
+        <p class="pain"><span class="lbl">Today:</span> She can't tell if she's stuck on policy, a missing document, or just bad luck — and there's no one to ask.</p>
+        <div class="val"><span class="lbl">Gather</span>Tracks each status, surfaces the real reason behind any hold-up, sends deadline reminders, and routes her to a better option when one path stalls.</div>
+        <div class="out"><b>Output:</b> closed-loop status updates, all the way to "received."</div>
+      </div>
+
+    </div>
+
+    <div class="viz">
+      <div class="phone">
+        <div class="screen">
+          <div class="shead">
+            <div class="av">M</div>
+            <div class="who">Mei's line <small>Gather agent · acting as Mei</small></div>
+            <div class="sig"><span class="d"></span> verified</div>
+          </div>
+          <div class="feed" id="feed">
+
+            <div class="b sys" data-scene="1"><span>Mei, trying herself</span></div>
+            <div class="b ivr" data-scene="1"><span class="tag">DMV · IVR</span>"Your estimated wait time is… forty-two minutes. For appointments, press 3."</div>
+            <div class="b them" data-scene="1"><span class="tag">DMV portal</span>No appointments available within 90 days at any nearby office.</div>
+
+            <div class="b sys" data-scene="2"><span>Preparing her packet</span></div>
+            <div class="b agent" data-scene="2"><span class="tag">Gather agent</span>For California you'll need: passport, I-94, proof of address ×2, and form DL 44. ITIN needs a completed W-7 + your tax return. I've pre-filled both from your profile.</div>
+            <div class="b agent" data-scene="2"><span class="tag">Checklist ready</span>Bring originals only — I've flagged the two documents people most often forget.</div>
+
+            <div class="b sys" data-scene="3"><span>Outgoing call · DMV appointment line</span></div>
+            <div class="b ivr" data-scene="3"><span class="tag">IVR menu</span>"Press 1 for registration, 2 for licenses, 3 for appointments…"</div>
+            <div class="hold" data-scene="3"><span class="pulse"></span> Agent on hold · 38 min · navigating menus for Mei</div>
+
+            <div class="b agent" data-scene="4"><span class="tag">Human reached</span>Hi, booking a behind-the-counter license appointment for my client at the Daly City office — earliest available, please.</div>
+            <div class="b them" data-scene="4"><span class="tag">DMV agent</span>I have a cancellation tomorrow 11:20.</div>
+            <div class="b result" data-scene="4"><b>✓ Booked · DMV Daly City</b><small>tomorrow 11:20 · confirmation texted to Mei</small></div>
+
+            <div class="b agent" data-scene="5"><span class="tag">Status tracker</span>DMV: booked ✅ · ITIN (W-7): submitted, IRS processing ~7 wks. I'll chase it and remind you 3 days before your appointment.</div>
+            <div class="b user" data-scene="5"><span class="tag">Mei</span>I didn't sit on hold once. Thank you 🙏</div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ba wrap">
+  <h2>Before vs. with Gather</h2>
+  <p class="sub">The strongest proof of a phone-native agent: the work that only happens on a call.</p>
+  <div class="ba-grid">
+    <div class="ba-col before">
+      <div class="h">Mei, on her own</div>
+      <div class="row">40-minute phone trees during class hours.</div>
+      <div class="row">Appointments vanish before she can book.</div>
+      <div class="row">One wrong document = a wasted trip, new 90-day wait.</div>
+      <div class="row">Missed callbacks reset all her progress.</div>
+      <div class="row">No way to know why something is stuck.</div>
+    </div>
+    <div class="ba-col after">
+      <div class="h">Mei, with her line</div>
+      <div class="row">The agent waits on hold and navigates the menus.</div>
+      <div class="row">It catches openings and books instantly.</div>
+      <div class="row">Pre-verified, state-specific packet — no rejected trips.</div>
+      <div class="row">Gather owns the callback loop end to end.</div>
+      <div class="row">Live status tracking with the real reason behind delays.</div>
+    </div>
+  </div>
+</section>
+
+<section class="stats wrap">
+  <div class="stats-grid">
+    <div class="stat-c reveal"><b>0 hrs</b><span>Mei spends on hold or in phone trees</span></div>
+    <div class="stat-c reveal"><b>1 day</b><span>to a booked DMV slot, not 90</span></div>
+    <div class="stat-c reveal"><b>100%</b><span>of threads tracked to "received"</span></div>
+  </div>
+</section>
+
+<section class="nextcta wrap">
+  <div class="l">
+    <div class="k">The bigger picture</div>
+    <h3>Every call teaches the line which institutions accept whom.</h3>
+  </div>
+  <a class="next" href="index.html">Back to all journeys <span>→</span></a>
+</section>
+
+<footer>
+  <div class="wrap foot-in">
+    <span>Gather — putting an agent in every pocket.</span>
+    <span><a href="https://www.gatherat.ai" target="_blank" rel="noopener">gatherat.ai</a> · <a href="mailto:reachout@gatherat.ai">reachout@gatherat.ai</a></span>
+  </div>
+</footer>
+
+<script>
+const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.15});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+const prog=document.getElementById('prog');
+addEventListener('scroll',()=>{const h=document.documentElement;const p=h.scrollTop/(h.scrollHeight-h.clientHeight);prog.style.width=(p*100)+'%'},{passive:true});
+
+const steps=[...document.querySelectorAll('.step')];
+const feed=document.getElementById('feed');
+const bubbles=[...feed.querySelectorAll('[data-scene]')];
+function setScene(n){
+  bubbles.forEach(b=>b.classList.toggle('on', +b.dataset.scene<=n));
+  const shown=bubbles.filter(b=>+b.dataset.scene<=n);
+  const last=shown[shown.length-1];
+  if(last) feed.scrollTo({top:Math.max(0,last.offsetTop-90),behavior:'smooth'});
+}
+const sobs=new IntersectionObserver((es)=>{
+  es.forEach(e=>{ if(e.isIntersecting){
+    steps.forEach(s=>s.classList.toggle('active', s===e.target));
+    setScene(+e.target.dataset.step);
+  }});
+},{rootMargin:'-45% 0px -45% 0px', threshold:0});
+steps.forEach(s=>sobs.observe(s));
+setScene(1); steps[0].classList.add('active');
+</script>
+</body>
+</html>

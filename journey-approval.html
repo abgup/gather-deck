@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gather · No-Credit Approval Agent</title>
+<meta name="description" content="Priya has the income but no US credit score. Her Gather line builds one reusable packet, calls leasing offices, negotiates the co-signer away, and gets her approved — plus a card and renter's insurance.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4EEDF; --bg-soft:#EFE8D6; --panel:#FBF8F0;
+  --ink:#16140E; --muted:#6f6a5e; --faint:#9a9485;
+  --line:rgba(0,0,0,.12); --line-soft:rgba(0,0,0,.07);
+  --accent:#E8543A; --accent-2:#E8543A; --warm:#cf7a39; --danger:#c0492f;
+  --theme:var(--accent);
+  --serif:"Hanken Grotesk",-apple-system,sans-serif;
+  --sans:"Hanken Grotesk",-apple-system,BlinkMacSystemFont,sans-serif;
+  --maxw:1120px;
+}
+/* phone interior keeps a dark context */
+.screen{ --muted:#9aa0a8; --faint:#6f757a; --ink:#f3f4f6; --line-soft:rgba(255,255,255,.07); --line:rgba(255,255,255,.10); }
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg); color:var(--ink); font-family:var(--sans); -webkit-font-smoothing:antialiased; line-height:1.6; overflow-x:hidden}
+body::before{content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:radial-gradient(680px 520px at 86% -6%, rgba(232,84,58,.06), transparent 60%)}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:var(--maxw); margin:0 auto; padding:0 28px; position:relative; z-index:1}
+em{font-style:normal; color:var(--accent)}
+
+/* progress bar */
+#prog{position:fixed; top:0; left:0; height:2px; width:0; background:var(--theme); z-index:99; box-shadow:0 0 12px var(--theme)}
+
+header.nav{position:sticky; top:0; z-index:50; backdrop-filter:blur(14px); background:rgba(244,238,223,.72); border-bottom:1px solid var(--line-soft)}
+.nav-in{max-width:var(--maxw); margin:0 auto; padding:15px 28px; display:flex; align-items:center; justify-content:space-between; gap:24px}
+.brand{display:flex; align-items:center; gap:10px; font-weight:600}
+.brand img{height:21px; filter:brightness(0)}
+.back{font-size:13.5px; color:var(--muted)} .back:hover{color:var(--ink)}
+.nav-links{display:flex; gap:22px; align-items:center; font-size:13.5px; color:var(--muted)}
+.nav-links a:hover{color:var(--ink)}
+@media(max-width:680px){ .nav-links{display:none} }
+
+/* hero */
+.jhero{padding:96px 0 70px}
+.jhero .ko{display:inline-flex; align-items:center; gap:9px; font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--theme); border:1px solid var(--line); padding:6px 14px; border-radius:999px; margin-bottom:30px}
+.jhero .ko .d{width:6px;height:6px;border-radius:50%;background:var(--theme);box-shadow:0 0 10px var(--theme)}
+.jhero h1{font-family:var(--serif); font-weight:300; letter-spacing:-.02em; font-size:clamp(38px,6vw,76px); line-height:1.04; max-width:14ch}
+.jhero .lede{margin-top:24px; font-size:clamp(17px,2vw,20px); color:var(--muted); max-width:620px}
+.persona{margin-top:40px; display:flex; gap:14px; flex-wrap:wrap}
+.chip{border:1px solid var(--line); border-radius:12px; padding:12px 16px; font-size:13.5px; color:var(--muted); background:var(--bg-soft)}
+.chip b{color:var(--ink); font-weight:500; font-family:var(--serif); font-size:15px; display:block; margin-bottom:2px}
+
+/* scrollytelling */
+.scrolly{position:relative; padding:40px 0 60px}
+.scrolly .grid{display:grid; grid-template-columns:1fr 380px; gap:60px; align-items:start}
+.steps{display:flex; flex-direction:column}
+.step{min-height:78vh; display:flex; flex-direction:column; justify-content:center; padding:30px 0}
+.step .sn{font-family:var(--serif); font-size:13px; color:var(--faint); letter-spacing:.08em; margin-bottom:16px; display:flex; align-items:center; gap:12px}
+.step .sn .ln{height:1px; width:40px; background:var(--line)}
+.step h2{font-family:var(--serif); font-weight:400; font-size:clamp(26px,3.3vw,38px); line-height:1.14; letter-spacing:-.01em; margin-bottom:18px; transition:color .4s}
+.step .pain{color:var(--muted); font-size:16px; max-width:46ch}
+.step .pain .lbl{color:var(--danger); font-weight:500; font-family:var(--sans)}
+.step .val{margin-top:18px; color:var(--ink); font-size:16px; max-width:46ch; border-left:2px solid var(--theme); padding-left:18px}
+.step .val .lbl{color:var(--theme); font-weight:600; display:block; font-size:12px; letter-spacing:.12em; text-transform:uppercase; margin-bottom:6px}
+.step .out{margin-top:18px; font-size:13.5px; color:var(--faint)}
+.step .out b{color:var(--ink); font-weight:500}
+.step{opacity:.32; transition:opacity .45s ease}
+.step.active{opacity:1}
+.step.active h2{color:var(--ink)}
+
+/* sticky phone */
+.viz{position:sticky; top:96px; height:calc(100vh - 120px); display:flex; align-items:center; justify-content:center}
+.phone{width:330px; height:660px; max-height:84vh; border-radius:46px; background:linear-gradient(160deg,#1c1f25,#0d0f12); border:1px solid rgba(255,255,255,.12); box-shadow:0 40px 90px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06); padding:12px; position:relative}
+.phone::after{content:""; position:absolute; top:20px; left:50%; transform:translateX(-50%); width:120px; height:26px; background:#0a0b0d; border-radius:0 0 16px 16px; z-index:5}
+.screen{height:100%; border-radius:36px; background:#0c0e11; overflow:hidden; display:flex; flex-direction:column; position:relative}
+.shead{padding:30px 18px 12px; border-bottom:1px solid var(--line-soft); display:flex; align-items:center; gap:10px; background:linear-gradient(180deg,rgba(255,255,255,.03),transparent)}
+.shead .av{width:34px;height:34px;border-radius:50%; background:radial-gradient(circle at 30% 30%, var(--theme), #1a6f5d); display:flex;align-items:center;justify-content:center; font-size:14px; color:#04130e; font-weight:700}
+.shead .who{font-size:13.5px; font-weight:600} .shead .who small{display:block; color:var(--theme); font-size:10.5px; font-weight:500; letter-spacing:.04em}
+.shead .sig{margin-left:auto; font-size:10px; color:var(--faint); display:flex; align-items:center; gap:5px}
+.shead .sig .d{width:6px;height:6px;border-radius:50%;background:var(--theme); box-shadow:0 0 8px var(--theme)}
+.feed{flex:1; overflow-y:auto; padding:16px 14px 24px; scroll-behavior:smooth}
+.feed::-webkit-scrollbar{width:0}
+.b{margin-bottom:11px; opacity:0; transform:translateY(10px); transition:opacity .5s ease, transform .5s ease; max-width:86%; font-size:12.6px; line-height:1.5}
+.b.on{opacity:1; transform:none}
+.b.sys{max-width:100%; text-align:center; color:var(--faint); font-size:10.5px; letter-spacing:.04em; text-transform:uppercase; margin:14px 0}
+.b.sys span{border:1px solid var(--line-soft); border-radius:999px; padding:4px 12px}
+.b.agent{margin-right:auto; background:rgba(95,227,192,.12); border:1px solid rgba(95,227,192,.25); color:#dffaf2; padding:10px 13px; border-radius:14px 14px 14px 4px}
+.b.them{margin-left:auto; background:#1a1d22; border:1px solid var(--line-soft); color:var(--muted); padding:10px 13px; border-radius:14px 14px 4px 14px}
+.b .tag{display:block; font-size:9.5px; letter-spacing:.08em; text-transform:uppercase; margin-bottom:4px; opacity:.7}
+.b.agent .tag{color:var(--theme)} .b.them .tag{color:var(--faint)}
+.b.result{margin:14px auto 4px; max-width:100%; text-align:center; background:linear-gradient(180deg,rgba(95,227,192,.16),rgba(95,227,192,.04)); border:1px solid rgba(95,227,192,.35); border-radius:14px; padding:12px; color:#eafff8}
+.b.result b{font-family:var(--serif); font-size:16px; font-weight:500; display:block}
+.b.result small{color:var(--theme); font-size:10.5px}
+.hold{margin:6px 0 11px; opacity:0; transition:opacity .5s; display:flex; align-items:center; gap:8px; font-size:10.5px; color:var(--faint); justify-content:center}
+.hold.on{opacity:1}
+.hold .pulse{width:7px;height:7px;border-radius:50%;background:var(--warm); animation:pulse 1.4s infinite}
+@keyframes pulse{0%,100%{opacity:.3}50%{opacity:1}}
+@media(max-width:900px){
+  .scrolly .grid{grid-template-columns:1fr; gap:0}
+  .viz{position:sticky; top:64px; height:auto; padding:14px 0 22px; background:linear-gradient(180deg,var(--bg) 70%, transparent); z-index:30}
+  .phone{width:280px; height:520px}
+  .step{min-height:auto; padding:34px 0; opacity:1}
+  .step h2{color:var(--ink)}
+}
+
+/* before/after */
+.ba{padding:80px 0; border-top:1px solid var(--line-soft)}
+.ba h2{font-family:var(--serif); font-weight:400; font-size:clamp(28px,4vw,44px); text-align:center; letter-spacing:-.02em; margin-bottom:14px}
+.ba .sub{text-align:center; color:var(--muted); margin-bottom:46px}
+.ba-grid{display:grid; grid-template-columns:1fr 1fr; gap:18px}
+@media(max-width:760px){ .ba-grid{grid-template-columns:1fr} }
+.ba-col{border:1px solid var(--line-soft); border-radius:18px; padding:8px 8px 14px}
+.ba-col .h{padding:16px 16px 12px; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--faint)}
+.ba-col.after .h{color:var(--theme)}
+.row{padding:14px 16px; border-top:1px solid var(--line-soft); font-size:14.5px; color:var(--muted)}
+.ba-col.after .row{color:var(--ink)}
+
+/* stats */
+.stats{padding:70px 0; border-top:1px solid var(--line-soft)}
+.stats-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:20px; text-align:center}
+@media(max-width:680px){ .stats-grid{grid-template-columns:1fr} }
+.stat-c b{font-family:var(--serif); font-weight:500; font-size:clamp(38px,5vw,56px); color:var(--theme); display:block; line-height:1}
+.stat-c span{color:var(--muted); font-size:14px; display:block; margin-top:10px}
+
+/* nextcta */
+.nextcta{padding:80px 0 40px; border-top:1px solid var(--line-soft); display:flex; justify-content:space-between; align-items:center; gap:30px; flex-wrap:wrap}
+.nextcta .l .k{font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--faint); margin-bottom:10px}
+.nextcta .l h3{font-family:var(--serif); font-weight:400; font-size:clamp(24px,3.4vw,34px)}
+.nextcta a.next{display:inline-flex; gap:10px; align-items:center; padding:14px 24px; border-radius:999px; border:1px solid var(--line); font-size:15px; transition:border-color .25s, color .25s}
+.nextcta a.next:hover{border-color:var(--theme); color:var(--theme)}
+
+footer{border-top:1px solid var(--line-soft); padding:38px 0; color:var(--faint); font-size:13.5px}
+.foot-in{display:flex; justify-content:space-between; align-items:center; gap:18px; flex-wrap:wrap}
+.foot-in a:hover{color:var(--ink)}
+.reveal{opacity:0; transform:translateY(22px); transition:opacity .7s ease, transform .7s ease}
+.reveal.in{opacity:1; transform:none}
+</style>
+</head>
+<body>
+<div id="prog"></div>
+
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="index.html">
+      <img src="https://www.gatherat.ai/assets/gather-logo-light.svg" alt="Gather" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'">
+      <span style="display:none;font-family:var(--serif);font-size:19px">Gather</span>
+    </a>
+    <nav class="nav-links">
+      <a class="back" href="index.html">← all journeys</a>
+      <a href="journey-setup.html">US Setup</a>
+      <a href="journey-government.html">Government Queue</a>
+      <a href="prototype.html">prototype</a>
+      <a href="mailto:reachout@gatherat.ai">reachout@gatherat.ai</a>
+    </nav>
+  </div>
+</header>
+
+<section class="jhero wrap">
+  <div class="ko"><span class="d"></span> Journey 01 · No-Credit Approval Agent</div>
+  <h1>Renting an apartment with no US credit score.</h1>
+  <p class="lede">Priya has a $185k offer at a Bay Area startup and zero US credit history. Every leasing portal auto-rejects her. Her Gather line gets her approved — and lines up a card and insurance while it's at it.</p>
+  <div class="persona">
+    <div class="chip"><b>Priya Nair, 29</b>Software engineer, just relocated from Bangalore</div>
+    <div class="chip"><b>Has</b>Job offer, savings, passport, H-1B, bank statements</div>
+    <div class="chip"><b>Missing</b>US credit score, rental history, local references</div>
+  </div>
+</section>
+
+<section class="scrolly wrap">
+  <div class="grid">
+    <div class="steps">
+
+      <div class="step" data-step="1">
+        <div class="sn"><span class="ln"></span> The wall · day 1</div>
+        <h2>The portal rejects her before a human ever reads it.</h2>
+        <p class="pain"><span class="lbl">Today:</span> Six applications, six instant declines. "Minimum credit score 680." She has the income to cover a year of rent, but the form can't see it. The fee is non-refundable each time.</p>
+        <div class="out">Capable, qualified — and invisible to the system.</div>
+      </div>
+
+      <div class="step" data-step="2">
+        <div class="sn"><span class="ln"></span> Build it once</div>
+        <h2>One reusable approval packet, instead of re-proving herself every time.</h2>
+        <p class="pain"><span class="lbl">Today:</span> Each landlord wants different documents, re-uploaded, re-explained.</p>
+        <div class="val"><span class="lbl">Gather</span>Turns scattered documents into a structured "New-to-US" profile — identity, visa, verified income, bank proof, references — ready to send to anyone who asks.</div>
+        <div class="out"><b>Output:</b> an approval-ready packet she never has to assemble again.</div>
+      </div>
+
+      <div class="step" data-step="3">
+        <div class="sn"><span class="ln"></span> Find who says yes</div>
+        <h2>The agent finds the buildings that actually accept newcomers.</h2>
+        <p class="pain"><span class="lbl">Today:</span> She has no idea which landlords flex on credit, so she sprays applications and loses fees.</p>
+        <div class="val"><span class="lbl">Gather</span>Identifies credit-flexible properties, then calls leasing offices on Priya's line — verifiably as her — to explain the profile before a single fee is paid.</div>
+        <div class="out"><b>Output:</b> a shortlist of buildings likely to approve her.</div>
+      </div>
+
+      <div class="step" data-step="4">
+        <div class="sn"><span class="ln"></span> Negotiate · own the callback</div>
+        <h2>It negotiates the co-signer away — and chases every callback.</h2>
+        <p class="pain"><span class="lbl">Today:</span> "We'll need a US co-signer or six months upfront." Then voicemail. Then silence.</p>
+        <div class="val"><span class="lbl">Gather</span>Offers a documented alternative — proof of income plus a larger deposit — submits the application, and owns the callback loop so no thread goes cold.</div>
+        <div class="out"><b>Output:</b> applications submitted, follow-ups handled, nothing dropped.</div>
+      </div>
+
+      <div class="step" data-step="5">
+        <div class="sn"><span class="ln"></span> Approved · then more</div>
+        <h2>Approved — and the agent keeps going.</h2>
+        <p class="pain"><span class="lbl">Today:</span> Even once housed, she still has no card and no renter's insurance, and doesn't know where to start.</p>
+        <div class="val"><span class="lbl">Gather</span>Lines up the realistic next steps off the same packet: a newcomer-friendly secured card path and a renter's insurance quote, enrolled with her approval.</div>
+        <div class="out"><b>Output:</b> housing, credit and insurance — closed loops, not open tabs.</div>
+      </div>
+
+    </div>
+
+    <!-- sticky phone -->
+    <div class="viz">
+      <div class="phone">
+        <div class="screen">
+          <div class="shead">
+            <div class="av">P</div>
+            <div class="who">Priya's line <small>Gather agent · acting as Priya</small></div>
+            <div class="sig"><span class="d"></span> verified</div>
+          </div>
+          <div class="feed" id="feed">
+
+            <div class="b sys" data-scene="1"><span>Apartments · application portal</span></div>
+            <div class="b them" data-scene="1"><span class="tag">Skyline Residences</span>Application declined — credit score below 680. Application fee $55 is non-refundable.</div>
+            <div class="b them" data-scene="1"><span class="tag">Portal × 5 more</span>Declined · Declined · Declined…</div>
+
+            <div class="b sys" data-scene="2"><span>Building your packet</span></div>
+            <div class="b agent" data-scene="2"><span class="tag">Gather agent</span>I've assembled your New-to-US profile: passport, H-1B, offer letter ($185k), 6 months bank statements, 2 references. Reusable everywhere.</div>
+            <div class="b agent" data-scene="2"><span class="tag">Gather agent</span>I'll send this to any institution that asks — you won't re-upload again.</div>
+
+            <div class="b sys" data-scene="3"><span>Outgoing call · Marina View Apts</span></div>
+            <div class="b agent" data-scene="3"><span class="tag">Calling as Priya</span>Hi, calling about the 1-bed on Chestnut. My client has strong income but is new to the US with no credit score yet — do you accept verified-income applicants?</div>
+            <div class="b them" data-scene="3"><span class="tag">Leasing office</span>We can, with a co-signer or six months' rent upfront.</div>
+
+            <div class="b agent" data-scene="4"><span class="tag">Negotiating</span>No US co-signer, but I can send verified income at 5× rent plus a larger deposit. Can we proceed on that basis?</div>
+            <div class="b them" data-scene="4"><span class="tag">Leasing office</span>Send it over, we'll review and call back.</div>
+            <div class="hold" data-scene="4"><span class="pulse"></span> Agent waiting on callback · 2 days · following up</div>
+
+            <div class="b result" data-scene="5"><b>✓ Approved — Marina View, 1-bed</b><small>deposit agreed · no co-signer · move-in 9th</small></div>
+            <div class="b agent" data-scene="5"><span class="tag">Next, off the same packet</span>Applied for a Deserve / secured card (newcomer path) and pulled a renter's insurance quote — $14/mo. Approve to enrol?</div>
+            <div class="b them" data-scene="5" style="background:rgba(95,227,192,.1);border-color:rgba(95,227,192,.3);color:#dffaf2"><span class="tag" style="color:var(--theme)">Priya</span>Yes — do it. 🙏</div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ba wrap">
+  <h2>Before vs. with Gather</h2>
+  <p class="sub">Same person. Same documents. Completely different outcome.</p>
+  <div class="ba-grid">
+    <div class="ba-col before">
+      <div class="h">Priya, on her own</div>
+      <div class="row">"I don't know which landlords accept no-credit newcomers."</div>
+      <div class="row">Sprays applications, loses non-refundable fees.</div>
+      <div class="row">Hours on hold; misses callbacks; momentum dies.</div>
+      <div class="row">Can't tell if she's rejected for policy, docs, or luck.</div>
+      <div class="row">Card and insurance: a whole new maze, later.</div>
+    </div>
+    <div class="ba-col after">
+      <div class="h">Priya, with her line</div>
+      <div class="row">Gather identifies and calls institutions likely to accept her.</div>
+      <div class="row">One reusable packet; applies only where it counts.</div>
+      <div class="row">The agent waits, follows up, and summarises.</div>
+      <div class="row">It tracks rejection reasons and routes her to better options.</div>
+      <div class="row">Housing, credit and insurance handled off one profile.</div>
+    </div>
+  </div>
+</section>
+
+<section class="stats wrap">
+  <div class="stats-grid">
+    <div class="stat-c reveal"><b>1</b><span>profile, reused across every institution</span></div>
+    <div class="stat-c reveal"><b>0</b><span>hours Priya spends on hold or in phone trees</span></div>
+    <div class="stat-c reveal"><b>3</b><span>closed loops: housing · credit · insurance</span></div>
+  </div>
+</section>
+
+<section class="nextcta wrap">
+  <div class="l">
+    <div class="k">Next journey</div>
+    <h3>Daniel gets fully set up in 30 days.</h3>
+  </div>
+  <a class="next" href="journey-setup.html">US Setup Agent <span>→</span></a>
+</section>
+
+<footer>
+  <div class="wrap foot-in">
+    <span>Gather — putting an agent in every pocket.</span>
+    <span><a href="https://www.gatherat.ai" target="_blank" rel="noopener">gatherat.ai</a> · <a href="mailto:reachout@gatherat.ai">reachout@gatherat.ai</a></span>
+  </div>
+</footer>
+
+<script>
+// reveal
+const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.15});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+// progress bar
+const prog=document.getElementById('prog');
+addEventListener('scroll',()=>{const h=document.documentElement;const p=h.scrollTop/(h.scrollHeight-h.clientHeight);prog.style.width=(p*100)+'%'},{passive:true});
+
+// scrollytelling
+const steps=[...document.querySelectorAll('.step')];
+const feed=document.getElementById('feed');
+const bubbles=[...feed.querySelectorAll('[data-scene]')];
+function setScene(n){
+  bubbles.forEach(b=>b.classList.toggle('on', +b.dataset.scene<=n));
+  const shown=bubbles.filter(b=>+b.dataset.scene<=n);
+  const last=shown[shown.length-1];
+  if(last) feed.scrollTo({top:Math.max(0,last.offsetTop-90),behavior:'smooth'});
+}
+const sobs=new IntersectionObserver((es)=>{
+  es.forEach(e=>{ if(e.isIntersecting){
+    steps.forEach(s=>s.classList.toggle('active', s===e.target));
+    setScene(+e.target.dataset.step);
+  }});
+},{rootMargin:'-45% 0px -45% 0px', threshold:0});
+steps.forEach(s=>sobs.observe(s));
+setScene(1); steps[0].classList.add('active');
+</script>
+</body>
+</html>
