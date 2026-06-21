@@ -139,8 +139,9 @@ img.logo{height:30px;width:auto;display:block}
 .hint .ar{animation:bob 1.6s infinite}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
 
-.reveal{opacity:0; transform:translateY(20px); transition:opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1)}
-.reveal.in{opacity:1; transform:none}
+/* content is visible by default; only hidden for animation once JS confirms it can run */
+html.js .reveal{opacity:0; transform:translateY(20px); transition:opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1)}
+html.js .reveal.in{opacity:1; transform:none}
 </style>
 </head>
 <body>
@@ -287,36 +288,46 @@ img.logo{height:30px;width:auto;display:block}
 <div class="hint" id="hint"><span>Scroll</span><span class="ar">↓</span></div>
 
 <script>
-const slides=[...document.querySelectorAll('.slide')];
-const pg=document.getElementById('pg');
-const chrome=document.getElementById('chrome');
-const hint=document.getElementById('hint');
-const total=slides.length;
+try{
+  document.documentElement.classList.add('js');
+  const slides=[...document.querySelectorAll('.slide')];
+  const pg=document.getElementById('pg');
+  const bar=document.getElementById('chrome');
+  const hint=document.getElementById('hint');
+  const total=slides.length;
+  function reveal(s){ s.querySelectorAll('.reveal').forEach((el,i)=>{ el.style.transitionDelay=(i*0.08)+'s'; el.classList.add('in'); }); }
+  function setBar(s){ if(pg) pg.textContent=(s.dataset.pg)+' / '+String(total).padStart(2,'0'); if(bar) bar.classList.toggle('on-black', s.classList.contains('black')); }
 
-const io=new IntersectionObserver((es)=>{
-  es.forEach(e=>{
-    if(e.isIntersecting){
-      const s=e.target;
-      pg.textContent=(s.dataset.pg)+' / '+String(total).padStart(2,'0');
-      chrome.classList.toggle('on-black', s.classList.contains('black'));
-      s.querySelectorAll('.reveal').forEach((el,i)=>{ el.style.transitionDelay=(i*0.08)+'s'; el.classList.add('in'); });
-    }
+  // Always show the first slide immediately, regardless of observer timing
+  if(slides[0]){ reveal(slides[0]); setBar(slides[0]); }
+
+  if('IntersectionObserver' in window){
+    const io=new IntersectionObserver((es)=>{
+      es.forEach(e=>{ if(e.isIntersecting){ setBar(e.target); reveal(e.target); } });
+    },{threshold:.2});
+    slides.forEach(s=>io.observe(s));
+    const io2=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting) idx=slides.indexOf(e.target);})},{threshold:.6});
+    slides.forEach(s=>io2.observe(s));
+  } else {
+    // no observer support: just show everything
+    slides.forEach(reveal);
+  }
+
+  // Safety net: if anything is still hidden shortly after load, show it
+  setTimeout(()=>{ document.querySelectorAll('.reveal:not(.in)').forEach(el=>el.classList.add('in')); }, 1500);
+
+  if(hint) addEventListener('scroll',()=>{ if(scrollY>200) hint.classList.add('hide'); else hint.classList.remove('hide'); },{passive:true});
+
+  var idx=0;
+  function snapTo(i){ idx=Math.max(0,Math.min(total-1,i)); slides[idx].scrollIntoView({behavior:'smooth'}); }
+  addEventListener('keydown',e=>{
+    if(['ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault(); snapTo(idx+1);}
+    if(['ArrowUp','PageUp'].includes(e.key)){e.preventDefault(); snapTo(idx-1);}
   });
-},{threshold:.5});
-slides.forEach(s=>io.observe(s));
-
-addEventListener('scroll',()=>{ if(scrollY>200) hint.classList.add('hide'); else hint.classList.remove('hide'); },{passive:true});
-
-// arrow-key / space deck nav
-let idx=0;
-function snapTo(i){ idx=Math.max(0,Math.min(total-1,i)); slides[idx].scrollIntoView({behavior:'smooth'}); }
-addEventListener('keydown',e=>{
-  if(['ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault(); snapTo(idx+1);}
-  if(['ArrowUp','PageUp'].includes(e.key)){e.preventDefault(); snapTo(idx-1);}
-});
-// track current index on scroll
-const io2=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting) idx=slides.indexOf(e.target);})},{threshold:.6});
-slides.forEach(s=>io2.observe(s));
+}catch(err){
+  // If the script fails for any reason, remove the gate so all content is visible
+  document.documentElement.classList.remove('js');
+}
 </script>
 </body>
 </html>
